@@ -1,8 +1,6 @@
 use std::io;
 use std::cell::RefCell;
 
-use lrc::Lyrics;
-
 use crossterm::event::{self, Event, KeyCode, KeyEvent, KeyEventKind};
 use mpris::PlaybackStatus;
 use ratatui::{
@@ -20,7 +18,7 @@ use ratatui_image::{Image, Resize};
 
 use std::time::Duration;
 
-use crate::{cover_helper, lyric_helper};
+use crate::{config, songdata::SongData};
 
 const FRAME_DURATION: Duration = Duration::from_millis(100);
 
@@ -29,16 +27,15 @@ pub struct App {
     help_panel: bool,
     player: mpris::Player,
 
-    current_track: Option<(String, String, String)>,
-    lyrics: Option<Lyrics>,
-    image: Option<image::DynamicImage>,
     protocol: RefCell<Option<ratatui_image::protocol::Protocol>>,
+
+    songdata: SongData,
 
     picker: Picker,
 }
 
 impl App {
-    pub fn new() -> Self {
+    pub fn new(config: &config::Config) -> Self {
         let finder = match mpris::PlayerFinder::new() {
             Ok(f) => f,
             Err(e) => panic!("PlayerFinder error: {e}"),
@@ -51,22 +48,22 @@ impl App {
 
         let picker = Picker::from_query_stdio().expect("Failed to detect terminal image support");
 
+        // TODO: add error handling here
+        let songdata = SongData::new(&player, config).ok().unwrap();
+
         Self {
             running: true,
             help_panel: false,
             player,
-            current_track: None,
-            lyrics: None,
-            image: None,
             protocol: RefCell::new(None),
+            songdata,
             picker,
         }
     }
 
-    pub fn run(&mut self, terminal: &mut DefaultTerminal) -> io::Result<()> {
-        self.update_track();
+    pub fn run(&mut self, terminal: &mut DefaultTerminal, config: &config::Config) -> io::Result<()> {
         loop {
-            self.update_track();
+            self.update_track(config);
 
             terminal.draw(|frame| self.draw(frame))?;
 
@@ -98,25 +95,7 @@ impl App {
     }
 
     fn handle_key_event(&mut self, key_event: KeyEvent) {
-        let metadata = self
-            .player
-            .get_metadata()
-            .unwrap_or_else(|e| panic!("failed to get metadata: {e}"));
-
         let position = self.player.get_position().unwrap_or(Duration::ZERO);
-
-        let title = metadata
-            .title()
-            .unwrap_or("tf are u listening to")
-            .to_string();
-
-        let track_id = metadata
-            .track_id()
-            .expect("Can't change position, no track id");
-        
-        let artists = metadata.artists().map(|a| a.join(", ")).unwrap_or_default();
-
-        let album = metadata.album_name().unwrap_or("Unknown album").to_string();
 
         match key_event.code {
             KeyCode::Char('Q') => self.exit(),
@@ -125,22 +104,20 @@ impl App {
             KeyCode::Char('h') => self
                 .player
                 .set_position(
-                    track_id,
+                    self.songdata.current_track.as_ref().unwrap().track_id.clone(),
                     &(position.saturating_sub(Duration::from_secs(15))),
                 )
                 .unwrap(),
             KeyCode::Char('l') => self
                 .player
                 .set_position(
-                    track_id,
+                    self.songdata.current_track.as_ref().unwrap().track_id.clone(),
                     &(position.saturating_add(Duration::from_secs(15))),
                 )
                 .unwrap(),
             KeyCode::Char(' ') | KeyCode::Char('p') => self.player.play_pause().unwrap(),
             KeyCode::Char('O') => {
-                let _ = lyric_helper::delete_lyrics(&title, &artists, &album);
-                let _ = cover_helper::delete_artwork(&title, &artists, &album);
-                self.current_track = None;
+                self.songdata.clear_cache();
             }
             KeyCode::Char('u') => self
                 .player
@@ -168,48 +145,16 @@ impl App {
         self.help_panel = !self.help_panel;
     }
 
-    fn update_track(&mut self) {
-        let metadata = self.player.get_metadata().expect("Failed to get metadata");
-
-        let title = metadata
-            .title()
-            .unwrap_or("tf are u listening to")
-            .to_string();
-
-        let artists = metadata.artists().map(|a| a.join(", ")).unwrap_or_default();
-
-        let album = metadata.album_name().unwrap_or("Unknown album").to_string();
-
-        let track = (title.clone(), artists.clone(), album.clone());
-
-        let art_url = metadata.art_url();
-
-        if self.current_track.as_ref() == Some(&track) {
-            return;
+    fn update_track(&mut self, config: &config::Config) {
+        if self.songdata.update(&self.player, config) {
+            *self.protocol.borrow_mut() = None;
         }
-
-        self.current_track = Some(track);
-        *self.protocol.borrow_mut() = None;
-
-        self.lyrics = lyric_helper::grab_lyrics(&title, &artists, &album)
-            .ok()
-            .and_then(|l| Lyrics::from_str(&l).ok());
-
-        self.image = art_url
-            .and_then(|url| cover_helper::grab_artwork(&title, &artists, &album, url).ok())
-            .and_then(|path| {
-                image::ImageReader::open(path)
-                    .and_then(|reader| reader.with_guessed_format())
-                    .ok()
-            })
-            .and_then(|reader| reader.decode().ok());
     }
 }
 
 impl Widget for &App {
     fn render(self, area: Rect, buf: &mut Buffer) {
         let width = area.width;
-        let height = area.height;
 
         let area = area.inner(Margin {
             horizontal: width / 6,
@@ -236,20 +181,12 @@ impl Widget for &App {
         ])
         .split(layout[5]);
 
-        // TODO: figure out something better to do than panicking
-        let metadata = self
-            .player
-            .get_metadata()
-            .unwrap_or_else(|e| panic!("failed to get metadata: {e}"));
+        let current_song = match &self.songdata.current_track {
+            Some(t) => t,
+            None => return
+        };
 
-        let album = metadata.album_name().unwrap_or("tf album is this");
-        let artists = metadata
-            .artists()
-            .map(|a| a.join(", "))
-            .unwrap_or_else(|| "who tf are u listening to".to_string());
-        let title = metadata.title().unwrap_or("tf are u listening to");
-
-        if let Some(image) = &self.image {
+        if let Some(image) = &self.songdata.image {
             let mut protocol = self.protocol.borrow_mut();
 
             if protocol.is_none() {
@@ -271,18 +208,18 @@ impl Widget for &App {
             }
         }
 
-        Paragraph::new(title)
+        Paragraph::new(current_song.title.clone())
             // .style(Style::new().red().on_black().bold())
             .centered()
             .render(layout[1], buf);
 
-        Paragraph::new(format!("{album} - {artists}"))
+        Paragraph::new(format!("{} - {}", current_song.album, current_song.artists))
             .centered()
             .render(layout[2], buf);
 
         let position = self.player.get_position().unwrap_or(Duration::ZERO);
-        let duration = metadata.length().unwrap_or(Duration::ZERO);
-        let progress = position.as_secs_f64() / duration.as_secs_f64();
+        // let duration = metadata.length().unwrap_or(Duration::ZERO);
+        let progress = position.as_secs_f64() / current_song.duration.as_secs_f64();
 
         LineGauge::default()
             .filled_style(Style::new().white().on_black())
@@ -294,7 +231,7 @@ impl Widget for &App {
         Paragraph::new(format!(
             "{} / {}",
             format_duration(position),
-            format_duration(duration)
+            format_duration(current_song.duration)
         ))
         .centered()
         .render(layout[4], buf);
@@ -311,7 +248,7 @@ impl Widget for &App {
         Paragraph::new("▶▶").centered().render(buttons[2], buf);
 
         // Lyrics
-        if let Some(lyrics) = &self.lyrics {
+        if let Some(lyrics) = &self.songdata.lyrics {
             let timed_lines = lyrics.get_timed_lines();
 
             let timestamp = format!(

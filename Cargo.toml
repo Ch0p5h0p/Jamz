@@ -13,3 +13,4 @@ ratatui = "0.30.2"
 ratatui-image = { version = "11.1.0", default-features = false, features = ["image-defaults", "crossterm"] }
 reqwest = { version = "0.13.5", features = ["query", "blocking", "json", "rustls"] }
 serde = { version = "1.0.229", features = ["derive"] }
+serde-saphyr = "2.2.0"

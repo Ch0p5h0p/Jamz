@@ -1,0 +1,377 @@
+use ratatui::{layout, style};
+use serde::Deserialize;
+use std::{fs, path::PathBuf};
+
+#[derive(Debug, Deserialize)]
+pub struct LayoutConfig {
+    pub margin: MarginConfig,
+    pub root: LayoutNode,
+}
+
+impl Default for LayoutConfig {
+    fn default() -> Self {
+        Self {
+            margin: MarginConfig::default(),
+            root: LayoutNode::default(),
+        }
+    }
+}
+
+#[derive(Debug, Deserialize)]
+pub struct MarginConfig {
+    pub horizontal: MarginType,
+    pub vertical: MarginType,
+}
+
+#[derive(Debug, Copy, Clone, Deserialize)]
+pub enum MarginType {
+    Relative(u16),
+    Constant(u16),
+}
+
+impl Default for MarginConfig {
+    fn default() -> Self {
+        Self {
+            horizontal: MarginType::Relative(6),
+            vertical: MarginType::Constant(0),
+        }
+    }
+}
+
+#[derive(Debug, Deserialize)]
+pub enum LayoutNode {
+    Container {
+        direction: Direction,
+        spacing: u16,
+        children: Vec<LayoutItem>,
+    },
+    Component {
+        kind: Component,
+        align: Option<AlignmentSpec>,
+    },
+}
+
+#[derive(Debug, Deserialize)]
+pub struct LayoutItem {
+    pub constraint: ConstraintSpec,
+    pub node: LayoutNode,
+}
+
+#[derive(Debug, Copy, Clone, Deserialize)]
+pub enum Direction {
+    Vertical,
+    Horizontal,
+}
+
+#[derive(Debug, Copy, Clone, Deserialize)]
+pub enum ConstraintSpec {
+    Length(u16),
+    Percentage(u16),
+    Ratio(u32, u32),
+    Min(u16),
+    Max(u16),
+    Fill(u16),
+}
+
+impl ConstraintSpec {
+    pub fn to_ratatui(self) -> layout::Constraint {
+        macro_rules! map_variants {
+            ( $( $variant:ident ),* $(,)?) => {
+                match self {
+                    $( Self::$variant(n) => layout::Constraint::$variant(n), )*
+                    Self::Ratio(a, b) => layout::Constraint::Ratio(a, b),
+                }
+            }
+        }
+
+        map_variants!(Length, Percentage, Min, Max, Fill)
+    }
+}
+
+#[derive(Debug, Copy, Clone, Deserialize)]
+pub enum AlignmentSpec {
+    Left,
+    Center,
+    Right,
+}
+
+impl AlignmentSpec {
+    pub fn to_ratatui(self) -> layout::Alignment {
+        match self {
+            AlignmentSpec::Left => layout::Alignment::Left,
+            AlignmentSpec::Center => layout::Alignment::Center,
+            AlignmentSpec::Right => layout::Alignment::Right,
+        }
+    }
+}
+
+#[derive(Debug, Deserialize)]
+pub enum Component {
+    Artwork,
+    Title,
+    AlbumArtist,
+    Progress,
+    Time,
+    Controls,
+    Lyrics,
+    Volume,
+    Spacer,
+    PlayPause,
+    // Repeat,
+    CustomText(String),
+}
+
+#[derive(Debug, Clone, Copy, Deserialize)]
+pub enum UiColor {
+    Reset,
+
+    Black,
+    Red,
+    Green,
+    Yellow,
+    Blue,
+    Magenta,
+    Cyan,
+    Gray,
+    DarkGray,
+    LightRed,
+    LightGreen,
+    LightYellow,
+    LightBlue,
+    LightMagenta,
+    LightCyan,
+    White,
+
+    Rgb(u8, u8, u8),
+}
+
+impl UiColor {
+    pub fn to_ratatui(self) -> style::Color {
+        macro_rules! map_variants {
+            ($($variant:ident),* $(,)?) => {
+                match self {
+                    $(Self::$variant => style::Color::$variant,)*
+                    Self::Rgb(r, g, b) => style::Color::Rgb(r, g, b),
+                }
+            };
+        }
+
+        map_variants!(
+            Reset,
+            Black,
+            Red,
+            Green,
+            Yellow,
+            Blue,
+            Magenta,
+            Cyan,
+            Gray,
+            DarkGray,
+            LightRed,
+            LightGreen,
+            LightYellow,
+            LightBlue,
+            LightMagenta,
+            LightCyan,
+            White,
+        )
+    }
+}
+
+#[derive(Debug, Deserialize)]
+pub struct AppearanceConfig {
+    pub bar: BarColors,
+    pub lyrics: LyricsColors,
+    pub items: ItemColors,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct BarColors {
+    pub foreground: UiColor,
+    pub background: UiColor,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct LyricsColors {
+    pub active: UiColor,
+    pub inactive: UiColor,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct ItemColors {
+    pub artwork: UiColor,
+    pub title: UiColor,
+    pub album_artist: UiColor,
+    pub progress: UiColor,
+    pub time: UiColor,
+    pub controls: UiColor,
+    pub volume: UiColor,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct Config {
+    pub title_default: String,
+    pub artist_default: String,
+    pub album_default: String,
+    pub art_url_default: String,
+
+    pub appearance: AppearanceConfig,
+
+    pub layout: LayoutConfig,
+}
+
+impl Config {
+    pub fn load_config(config_path: Option<PathBuf>) -> Self {
+        let config_path = match config_path {
+            Some(p) => p,
+            None => return Self::default(),
+        };
+
+        let contents = match fs::read_to_string(config_path) {
+            Ok(contents) => contents,
+            Err(_) => return Self::default(),
+        };
+
+        match serde_saphyr::from_str(&contents) {
+            Ok(config) => config,
+            Err(e) => {
+                eprintln!("Failed to parse config: {e}");
+                Self::default()
+            }
+        }
+    }
+}
+
+impl Default for Config {
+    fn default() -> Self {
+        Self {
+            title_default: "No title".into(),
+            artist_default: "No artist".into(),
+            album_default: "No album".into(),
+            art_url_default: String::new(),
+            appearance: AppearanceConfig::default(),
+            layout: LayoutConfig::default(),
+        }
+    }
+}
+
+impl Default for AppearanceConfig {
+    fn default() -> Self {
+        Self {
+            bar: BarColors {
+                foreground: UiColor::White,
+                background: UiColor::Black,
+            },
+            lyrics: LyricsColors {
+                active: UiColor::White,
+                inactive: UiColor::DarkGray,
+            },
+            items: ItemColors {
+                artwork: UiColor::White,
+                title: UiColor::White,
+                album_artist: UiColor::White,
+                progress: UiColor::White,
+                time: UiColor::White,
+                controls: UiColor::White,
+                volume: UiColor::White,
+            },
+        }
+    }
+}
+
+impl Default for LayoutNode {
+    fn default() -> Self {
+        Self::Container {
+            direction: Direction::Vertical,
+            spacing: 0,
+            children: vec![
+                LayoutItem {
+                    constraint: ConstraintSpec::Length(16),
+                    node: LayoutNode::Component {
+                        kind: Component::Artwork,
+                        align: None,
+                    },
+                },
+                LayoutItem {
+                    constraint: ConstraintSpec::Length(1),
+                    node: LayoutNode::Component {
+                        kind: Component::Title,
+                        align: Some(AlignmentSpec::Center),
+                    },
+                },
+                LayoutItem {
+                    constraint: ConstraintSpec::Length(1),
+                    node: LayoutNode::Component {
+                        kind: Component::AlbumArtist,
+                        align: Some(AlignmentSpec::Center),
+                    },
+                },
+                LayoutItem {
+                    constraint: ConstraintSpec::Length(1),
+                    node: LayoutNode::Component {
+                        kind: Component::Progress,
+                        align: None,
+                    },
+                },
+                LayoutItem {
+                    constraint: ConstraintSpec::Length(1),
+                    node: LayoutNode::Component {
+                        kind: Component::Time,
+                        align: Some(AlignmentSpec::Center),
+                    },
+                },
+                LayoutItem {
+                    constraint: ConstraintSpec::Length(2),
+                    node: LayoutNode::Container {
+                        direction: Direction::Horizontal,
+                        spacing: 0,
+                        children: vec![
+                            LayoutItem {
+                                constraint: ConstraintSpec::Percentage(33),
+                                node: LayoutNode::Component {
+                                    kind: Component::CustomText("<<".to_string()),
+                                    align: Some(AlignmentSpec::Center),
+                                },
+                            },
+                            LayoutItem {
+                                constraint: ConstraintSpec::Percentage(33),
+                                node: LayoutNode::Component {
+                                    kind: Component::PlayPause,
+                                    align: Some(AlignmentSpec::Center),
+                                },
+                            },
+                            LayoutItem {
+                                constraint: ConstraintSpec::Percentage(34),
+                                node: LayoutNode::Component {
+                                    kind: Component::CustomText(">>".to_string()),
+                                    align: Some(AlignmentSpec::Center),
+                                },
+                            },
+                        ],
+                    },
+                },
+                LayoutItem {
+                    constraint: ConstraintSpec::Length(16),
+                    node: LayoutNode::Component {
+                        kind: Component::Lyrics,
+                        align: None,
+                    },
+                },
+                LayoutItem {
+                    constraint: ConstraintSpec::Length(1),
+                    node: LayoutNode::Component {
+                        kind: Component::Spacer,
+                        align: None,
+                    },
+                },
+                LayoutItem {
+                    constraint: ConstraintSpec::Length(1),
+                    node: LayoutNode::Component {
+                        kind: Component::Volume,
+                        align: None,
+                    },
+                },
+            ],
+        }
+    }
+}

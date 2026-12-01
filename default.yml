@@ -1,0 +1,112 @@
+title_default: "No title"
+artist_default: "No artist"
+album_default: "No album"
+art_url_default: ""
+
+appearance:
+  {
+    bar: { foreground: White, background: Black },
+    lyrics: { active: White, inactive: DarkGray },
+    items:
+      {
+        artwork: White,
+        title: White,
+        album_artist: White,
+        progress: White,
+        time: White,
+        controls: White,
+        volume: White,
+      },
+  }
+
+layout:
+  {
+    margin: { horizontal: { Relative: 6 }, vertical: { Constant: 0 } },
+    root:
+      {
+        Container:
+          {
+            direction: Vertical,
+            spacing: 0,
+            children:
+              [
+                {
+                  constraint: { Length: 16 },
+                  node: { Component: { kind: Artwork, align: null } },
+                },
+                {
+                  constraint: { Length: 1 },
+                  node: { Component: { kind: Title, align: Center } },
+                },
+                {
+                  constraint: { Length: 1 },
+                  node: { Component: { kind: AlbumArtist, align: Center } },
+                },
+                {
+                  constraint: { Length: 1 },
+                  node: { Component: { kind: Progress, align: null } },
+                },
+                {
+                  constraint: { Length: 1 },
+                  node: { Component: { kind: Time, align: Center } },
+                },
+                {
+                  constraint: { Length: 2 },
+                  node:
+                    {
+                      Container:
+                        {
+                          direction: Horizontal,
+                          spacing: 0,
+                          children:
+                            [
+                              {
+                                constraint: { Percentage: 33 },
+                                node:
+                                  {
+                                    Component:
+                                      {
+                                        kind: { CustomText: "<<" },
+                                        align: Center,
+                                      },
+                                  },
+                              },
+                              {
+                                constraint: { Percentage: 33 },
+                                node:
+                                  {
+                                    Component:
+                                      { kind: PlayPause, align: Center },
+                                  },
+                              },
+                              {
+                                constraint: { Percentage: 34 },
+                                node:
+                                  {
+                                    Component:
+                                      {
+                                        kind: { CustomText: ">>" },
+                                        align: Center,
+                                      },
+                                  },
+                              },
+                            ],
+                        },
+                    },
+                },
+                {
+                  constraint: { Length: 16 },
+                  node: { Component: { kind: Lyrics, align: null } },
+                },
+                {
+                  constraint: { Length: 1 },
+                  node: { Component: { kind: Spacer, align: null } },
+                },
+                {
+                  constraint: { Length: 1 },
+                  node: { Component: { kind: Volume, align: null } },
+                },
+              ],
+          },
+      },
+  }
