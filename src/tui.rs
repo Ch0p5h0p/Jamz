@@ -174,6 +174,7 @@ impl App {
         }
 
         self.current_track = Some(track);
+        *self.protocol.borrow_mut() = None;
 
         self.lyrics = lyric_helper::grab_lyrics(&title, &artists, &album)
             .ok()
