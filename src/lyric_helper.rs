@@ -4,9 +4,9 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 use std::path::PathBuf;
 
 struct SongRequest<'a> {
-    track_name:&'a str,
-    artist_name:&'a str,
-    album_name:&'a str,
+    track_name: &'a str,
+    artist_name: &'a str,
+    album_name: &'a str,
 }
 
 #[derive(Debug, Deserialize)]
@@ -37,17 +37,13 @@ fn lyric_request(song: SongRequest) -> Result<LyricsResponse, Box<dyn std::error
         .error_for_status()?;
 
     match response.status() {
-        reqwest::StatusCode::OK => {        
+        reqwest::StatusCode::OK => {
             let lyrics: LyricsResponse = response.json()?;
 
             Ok(lyrics)
         }
-        reqwest::StatusCode::NOT_FOUND => {
-            Err("Lyrics not found.".into())
-        }
-        status => {
-            Err(format!("LRCLIB returned: {status}").into())
-        }
+        reqwest::StatusCode::NOT_FOUND => Err("Lyrics not found.".into()),
+        status => Err(format!("LRCLIB returned: {status}").into()),
     }
 }
 
@@ -61,7 +57,10 @@ pub fn track_hash(artist: &str, title: &str, album: &str) -> u64 {
     hasher.finish()
 }
 
-fn save_synced_lyrics(lyrics: LyricsResponse, path: &PathBuf) -> Result<(), Box<dyn std::error::Error>> {
+fn save_synced_lyrics(
+    lyrics: LyricsResponse,
+    path: &PathBuf,
+) -> Result<(), Box<dyn std::error::Error>> {
     std::fs::create_dir_all(path.parent().unwrap())?;
 
     match lyrics.synced_lyrics {
@@ -73,7 +72,11 @@ fn save_synced_lyrics(lyrics: LyricsResponse, path: &PathBuf) -> Result<(), Box<
     }
 }
 
-pub fn grab_lyrics(name: &str, artist: &str, album: &str) -> Result<String, Box<dyn std::error::Error>> { 
+pub fn grab_lyrics(
+    name: &str,
+    artist: &str,
+    album: &str,
+) -> Result<String, Box<dyn std::error::Error>> {
     let cache_path = dirs::cache_dir()
         .expect("Could not find cache directory")
         .join("Jamz")
@@ -81,10 +84,32 @@ pub fn grab_lyrics(name: &str, artist: &str, album: &str) -> Result<String, Box<
         .join(format!("{:016x}.lrc", track_hash(artist, name, album)));
 
     if !cache_path.exists() {
-        let request = SongRequest { track_name: name, artist_name: artist, album_name: album };
+        let request = SongRequest {
+            track_name: name,
+            artist_name: artist,
+            album_name: album,
+        };
         let response = lyric_request(request)?;
         save_synced_lyrics(response, &cache_path)?;
     }
 
     Ok(fs::read_to_string(cache_path)?)
+}
+
+pub fn delete_lyrics(
+    name: &str,
+    artist: &str,
+    album: &str,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let cache_path = dirs::cache_dir()
+        .expect("Could not find cache directory")
+        .join("Jamz")
+        .join("lyrics")
+        .join(format!("{:016x}.lrc", track_hash(artist, name, album)));
+
+    if cache_path.exists() {
+        fs::remove_file(cache_path)?;
+    }
+
+    Ok(())
 }

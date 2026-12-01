@@ -104,9 +104,19 @@ impl App {
             .unwrap_or_else(|e| panic!("failed to get metadata: {e}"));
 
         let position = self.player.get_position().unwrap_or(Duration::ZERO);
+
+        let title = metadata
+            .title()
+            .unwrap_or("tf are u listening to")
+            .to_string();
+
         let track_id = metadata
             .track_id()
             .expect("Can't change position, no track id");
+        
+        let artists = metadata.artists().map(|a| a.join(", ")).unwrap_or_default();
+
+        let album = metadata.album_name().unwrap_or("Unknown album").to_string();
 
         match key_event.code {
             KeyCode::Char('Q') => self.exit(),
@@ -127,6 +137,11 @@ impl App {
                 )
                 .unwrap(),
             KeyCode::Char(' ') | KeyCode::Char('p') => self.player.play_pause().unwrap(),
+            KeyCode::Char('O') => {
+                let _ = lyric_helper::delete_lyrics(&title, &artists, &album);
+                let _ = cover_helper::delete_artwork(&title, &artists, &album);
+                self.current_track = None;
+            }
             KeyCode::Char('u') => self
                 .player
                 .set_volume(self.player.get_volume().unwrap() + 0.1)
@@ -395,7 +410,14 @@ impl Widget for &App {
                     Line::from("Show help"),
                     Line::from("?").right_aligned(),
                 ]),
-                Row::new(vec![Line::from("Quit"), Line::from("Q").right_aligned()]),
+                Row::new(vec![
+                    Line::from("Clear cache for current song"),
+                    Line::from("O").right_aligned(),
+                ]),
+                Row::new(vec![
+                    Line::from("Quit"),
+                    Line::from("Q").right_aligned()
+                ]),
             ];
 
             let help_widths = [Constraint::Fill(1), Constraint::Length(3)];
