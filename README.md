@@ -14,3 +14,6 @@ Jamz has a builtin default config, but configuration changes may be made in `~/.
 
 See [the default config](example_configs/default.yml) for the default config. That folder also contains
 two more example configurations
+
+Ideally, you should have a Nerd Font installed to get the glyphs, but if you don't, the symbols are
+configurable, so you can replace the nerd fonts symbols with ones you can render in your config file

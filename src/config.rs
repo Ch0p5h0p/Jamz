@@ -153,12 +153,12 @@ pub enum Component {
     AlbumArtist,
     Progress,
     Time,
-    Controls,
     Lyrics,
     Volume,
     Spacer,
     PlayPause,
-    // Repeat,
+    LoopStatus,
+    ShuffleStatus,
     CustomText(String),
 }
 
@@ -237,6 +237,8 @@ pub struct AppearanceConfig {
     pub bar: BarColors,
     pub lyrics: LyricsColors,
     pub playpause: PlayPauseColors,
+    pub loopstatus: LoopStatusColors,
+    pub shufflestatus: ShuffleStatusColors,
     pub items: ItemColors,
 }
 
@@ -246,6 +248,8 @@ impl Default for AppearanceConfig {
             bar: BarColors::default(),
             lyrics: LyricsColors::default(),
             playpause: PlayPauseColors::default(),
+            loopstatus: LoopStatusColors::default(),
+            shufflestatus: ShuffleStatusColors::default(),
             items: ItemColors::default(),
         }
     }
@@ -303,6 +307,41 @@ impl Default for PlayPauseColors {
 
 #[derive(Debug, Deserialize)]
 #[serde(default)]
+pub struct LoopStatusColors {
+    pub none: UiColor,
+    pub track: UiColor,
+    pub playlist: UiColor,
+}
+
+impl Default for LoopStatusColors {
+    fn default() -> Self {
+        Self {
+            none: UiColor::White,
+            track: UiColor::White,
+            playlist: UiColor::White,
+        }
+    }
+}
+
+
+#[derive(Debug, Deserialize)]
+#[serde(default)]
+pub struct ShuffleStatusColors {
+    pub on: UiColor,
+    pub off: UiColor
+}
+
+impl Default for ShuffleStatusColors {
+    fn default() -> Self {
+        Self {
+            on: UiColor::White,
+            off: UiColor::White,
+        }
+    }
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(default)]
 pub struct ItemColors {
     pub artwork: UiColor,
     pub title: UiColor,
@@ -329,11 +368,67 @@ impl Default for ItemColors {
 
 #[derive(Debug, Deserialize)]
 #[serde(default)]
+pub struct PlayPauseSymbols {
+    pub play: String,
+    pub pause: String,
+    pub stop: String,
+}
+
+impl Default for PlayPauseSymbols {
+    fn default() -> Self {
+        Self {
+            play: "▶".into(),
+            pause: "⏸".into(),
+            stop: "⏹".into(),
+        }
+    }
+}
+
+
+#[derive(Debug, Deserialize)]
+#[serde(default)]
+pub struct LoopStatusSymbols {
+    pub none: String,
+    pub track: String,
+    pub playlist: String,
+}
+
+impl Default for LoopStatusSymbols {
+    fn default() -> Self {
+        Self {
+            none: "󰑗".into(),
+            track: "󰑘".into(),
+            playlist: "󰑖".into(),
+        }
+    }
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(default)]
+pub struct ShuffleStatusSymbols {
+    pub on: String,
+    pub off: String,
+}
+
+impl Default for ShuffleStatusSymbols {
+    fn default() -> Self {
+        Self {
+            on: "󰒟".into(),
+            off: "󰒞".into(),
+        }
+    }
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(default)]
 pub struct Config {
     pub title_default: String,
     pub artist_default: String,
     pub album_default: String,
     pub art_url_default: String,
+    pub playpause_symbols: PlayPauseSymbols,
+    pub loopstatus_symbols: LoopStatusSymbols,
+    pub shufflestatus_symbols: ShuffleStatusSymbols,
 
     pub appearance: AppearanceConfig,
     pub layout: LayoutConfig,
@@ -368,6 +463,10 @@ impl Default for Config {
             artist_default: "No artist".into(),
             album_default: "No album".into(),
             art_url_default: String::new(),
+            playpause_symbols: PlayPauseSymbols::default(),
+            loopstatus_symbols: LoopStatusSymbols::default(),
+            shufflestatus_symbols: ShuffleStatusSymbols::default(),
+
             appearance: AppearanceConfig::default(),
             layout: LayoutConfig::default(),
         }

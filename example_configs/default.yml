@@ -3,11 +3,33 @@ artist_default: "No artist"
 album_default: "No album"
 art_url_default: ""
 
+playpause_symbols:
+  {
+    play: "▶",
+    pause: "⏸",
+    stop: "⏹",
+  }
+
+loopstatus_symbols:
+  {
+    none: "󰑗",
+    track: "󰑘",
+    playlist: "󰑖",
+  }
+
+shufflestatus_symbols:
+  {
+    on: "󰒟",
+    off: "󰒞",
+  }
+
 appearance:
   {
     bar: { foreground: White, background: Black },
     lyrics: { active: White, inactive: DarkGray },
     playpause: { play: White, pause: White, stop: White },
+    loopstatus: { none: White, track: White, playlist: White },
+    shufflestatus: { on: White, off: White },
     items:
       {
         artwork: White,
@@ -62,7 +84,7 @@ layout:
                           children:
                             [
                               {
-                                constraint: { Percentage: 33 },
+                                constraint: { Percentage: 20 },
                                 node:
                                   {
                                     Component:
@@ -73,7 +95,15 @@ layout:
                                   },
                               },
                               {
-                                constraint: { Percentage: 33 },
+                                constraint: { Percentage: 20 },
+                                node:
+                                  {
+                                    Component:
+                                      { kind: ShuffleStatus, align: Center },
+                                  },
+                              },
+                              {
+                                constraint: { Percentage: 20 },
                                 node:
                                   {
                                     Component:
@@ -81,7 +111,15 @@ layout:
                                   },
                               },
                               {
-                                constraint: { Percentage: 34 },
+                                constraint: { Percentage: 20 },
+                                node:
+                                  {
+                                    Component:
+                                      { kind: LoopStatus, align: Center },
+                                  },
+                              },
+                              {
+                                constraint: { Percentage: 20 },
                                 node:
                                   {
                                     Component:

@@ -3,18 +3,39 @@ artist_default: "Unknown Artist"
 album_default: "Unknown Album"
 art_url_default: ""
 
+playpause_symbols:
+  {
+    play: "▶",
+    pause: "⏸",
+    stop: "⏹",
+  }
+
+loopstatus_symbols:
+  {
+    none: "󰑗",
+    track: "󰑘",
+    playlist: "󰑖",
+  }
+
+shufflestatus_symbols:
+  {
+    on: "󰒟",
+    off: "󰒞",
+  }
+
 appearance:
   {
     bar: { foreground: LightCyan, background: Black },
     lyrics: { active: Yellow, inactive: DarkGray },
     playpause: { play: Green, pause: Yellow, stop: Red },
+    loopstatus: { none: White, track: LightCyan, playlist: Yellow },
+    shufflestatus: { on: LightGreen, off: White },
     items: {
       artwork: White,
       title: LightCyan,
       album_artist: Gray,
       progress: LightCyan,
       time: White,
-      controls: White,
       volume: LightCyan,
     },
   }
@@ -76,7 +97,29 @@ layout:
                                             },
                                             {
                                               constraint: { Length: 2 },
-                                              node: { Component: { kind: Controls } },
+                                              node:
+                                                {
+                                                  Container:
+                                                    {
+                                                      direction: Horizontal,
+                                                      spacing: 1,
+                                                      children:
+                                                        [
+                                                          {
+                                                            constraint: { Percentage: 25 },
+                                                            node: { Component: { kind: ShuffleStatus, align: Center } },
+                                                          },
+                                                          {
+                                                            constraint: { Percentage: 50 },
+                                                            node: { Component: { kind: PlayPause, align: Center } },
+                                                          },
+                                                          {
+                                                            constraint: { Percentage: 25 },
+                                                            node: { Component: { kind: LoopStatus, align: Center } },
+                                                          },
+                                                        ],
+                                                    },
+                                                },
                                             },
                                             {
                                               constraint: { Length: 1 },

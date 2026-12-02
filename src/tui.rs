@@ -2,7 +2,7 @@ use std::cell::RefCell;
 use std::io;
 
 use crossterm::event::{self, Event, KeyCode, KeyEvent, KeyEventKind};
-use mpris::PlaybackStatus;
+use mpris::{LoopStatus, PlaybackStatus};
 use ratatui::{
     DefaultTerminal, Frame,
     buffer::Buffer,
@@ -135,8 +135,18 @@ impl<'a> App<'a> {
                     &(position.saturating_add(Duration::from_secs(15))),
                 )
                 .unwrap(),
+            KeyCode::Char('o') => self
+                .player
+                .set_shuffle(!self.player.get_shuffle().unwrap()).unwrap(),
+            KeyCode::Char('y') => self
+                .player
+                .set_loop_status(match self.player.get_loop_status().unwrap() {
+                    LoopStatus::None => LoopStatus::Playlist,
+                    LoopStatus::Playlist => LoopStatus::Track,
+                    LoopStatus::Track => LoopStatus::None,
+                }).unwrap(),
             KeyCode::Char(' ') | KeyCode::Char('p') => self.player.play_pause().unwrap(),
-            KeyCode::Char('O') => {
+            KeyCode::Char('Z') => {
                 self.songdata.clear_cache();
             }
             KeyCode::Char('u') => self
@@ -293,9 +303,9 @@ impl<'a> App<'a> {
 
             config::Component::PlayPause => {
                 Paragraph::new(match self.player.get_playback_status().unwrap() {
-                    PlaybackStatus::Paused => "▶",
-                    PlaybackStatus::Playing => "⏸",
-                    PlaybackStatus::Stopped => "⏹",
+                    PlaybackStatus::Paused => self.config.playpause_symbols.pause.clone(),
+                    PlaybackStatus::Playing => self.config.playpause_symbols.play.clone(),
+                    PlaybackStatus::Stopped => self.config.playpause_symbols.stop.clone(),
                 })
                 .style(
                     Style::new().fg(match self.player.get_playback_status().unwrap() {
@@ -373,7 +383,47 @@ impl<'a> App<'a> {
 
             config::Component::Spacer => {}
 
-            config::Component::Controls => {}
+            config::Component::LoopStatus => { 
+                Paragraph::new(match self.player.get_loop_status().unwrap() {
+                    LoopStatus::None => self.config.loopstatus_symbols.none.clone(),
+                    LoopStatus::Track => self.config.loopstatus_symbols.track.clone(),
+                    LoopStatus::Playlist => self.config.loopstatus_symbols.playlist.clone(),
+                })
+                .style(
+                    Style::new().fg(match self.player.get_loop_status().unwrap() {
+                        LoopStatus::None => self.config.appearance.loopstatus.none,
+                        LoopStatus::Track => self.config.appearance.loopstatus.track,
+                        LoopStatus::Playlist => self.config.appearance.loopstatus.playlist,
+                    }
+                    .to_ratatui()),
+                )
+                .alignment(
+                    align
+                        .map(AlignmentSpec::to_ratatui)
+                        .unwrap_or(Alignment::Left),
+                )
+                .render(area, buf);
+            }
+
+            config::Component::ShuffleStatus => { 
+                Paragraph::new(match self.player.get_shuffle().unwrap() {
+                    true => self.config.shufflestatus_symbols.on.clone(),
+                    false => self.config.shufflestatus_symbols.off.clone()
+                })
+                .style(
+                    Style::new().fg(match self.player.get_shuffle().unwrap() {
+                        true => self.config.appearance.shufflestatus.on,
+                        false => self.config.appearance.shufflestatus.off,
+                    }
+                    .to_ratatui()),
+                )
+                .alignment(
+                    align
+                        .map(AlignmentSpec::to_ratatui)
+                        .unwrap_or(Alignment::Left),
+                )
+                .render(area, buf);
+            }
 
             config::Component::CustomText(text) => {
                 Paragraph::new(text.as_str())
@@ -437,6 +487,14 @@ impl Widget for &App<'_> {
                     Line::from("Toggle play/pause"),
                     Line::from("p").right_aligned(),
                 ]),
+                Row::new(vec![
+                    Line::from("Toggle shuffle"),
+                    Line::from("o").right_aligned(),
+                ]),
+                Row::new(vec![
+                    Line::from("Cycle loop"),
+                    Line::from("y").right_aligned(),
+                ]),
                 Row::new(vec![Line::from("")]),
                 Row::new(vec![Line::from("Volume Controls").bold().underlined()]),
                 Row::new(vec![
@@ -455,7 +513,7 @@ impl Widget for &App<'_> {
                 ]),
                 Row::new(vec![
                     Line::from("Clear cache for current song"),
-                    Line::from("O").right_aligned(),
+                    Line::from("Z").right_aligned(),
                 ]),
                 Row::new(vec![Line::from("Quit"), Line::from("Q").right_aligned()]),
             ];
