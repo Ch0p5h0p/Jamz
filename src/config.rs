@@ -3,6 +3,7 @@ use serde::Deserialize;
 use std::{fs, path::PathBuf};
 
 #[derive(Debug, Deserialize)]
+#[serde(default)]
 pub struct LayoutConfig {
     pub margin: MarginConfig,
     pub root: LayoutNode,
@@ -18,15 +19,10 @@ impl Default for LayoutConfig {
 }
 
 #[derive(Debug, Deserialize)]
+#[serde(default)]
 pub struct MarginConfig {
     pub horizontal: MarginType,
     pub vertical: MarginType,
-}
-
-#[derive(Debug, Copy, Clone, Deserialize)]
-pub enum MarginType {
-    Relative(u16),
-    Constant(u16),
 }
 
 impl Default for MarginConfig {
@@ -38,29 +34,62 @@ impl Default for MarginConfig {
     }
 }
 
+#[derive(Debug, Copy, Clone, Deserialize)]
+pub enum MarginType {
+    Relative(u16),
+    Constant(u16),
+}
+
+impl Default for MarginType {
+    fn default() -> Self {
+        Self::Constant(0)
+    }
+}
+
 #[derive(Debug, Deserialize)]
 pub enum LayoutNode {
     Container {
+        #[serde(default)]
         direction: Direction,
+        #[serde(default)]
         spacing: u16,
+        #[serde(default)]
         children: Vec<LayoutItem>,
     },
     Component {
+        #[serde(default)]
         kind: Component,
+        #[serde(default)]
         align: Option<AlignmentSpec>,
     },
 }
 
 #[derive(Debug, Deserialize)]
+#[serde(default)]
 pub struct LayoutItem {
     pub constraint: ConstraintSpec,
     pub node: LayoutNode,
+}
+
+impl Default for LayoutItem {
+    fn default() -> Self {
+        Self {
+            constraint: ConstraintSpec::default(),
+            node: LayoutNode::default(),
+        }
+    }
 }
 
 #[derive(Debug, Copy, Clone, Deserialize)]
 pub enum Direction {
     Vertical,
     Horizontal,
+}
+
+impl Default for Direction {
+    fn default() -> Self {
+        Self::Vertical
+    }
 }
 
 #[derive(Debug, Copy, Clone, Deserialize)]
@@ -71,6 +100,12 @@ pub enum ConstraintSpec {
     Min(u16),
     Max(u16),
     Fill(u16),
+}
+
+impl Default for ConstraintSpec {
+    fn default() -> Self {
+        Self::Length(1)
+    }
 }
 
 impl ConstraintSpec {
@@ -93,6 +128,12 @@ pub enum AlignmentSpec {
     Left,
     Center,
     Right,
+}
+
+impl Default for AlignmentSpec {
+    fn default() -> Self {
+        Self::Center
+    }
 }
 
 impl AlignmentSpec {
@@ -121,6 +162,12 @@ pub enum Component {
     CustomText(String),
 }
 
+impl Default for Component {
+    fn default() -> Self {
+        Self::Artwork
+    }
+}
+
 #[derive(Debug, Clone, Copy, Deserialize)]
 pub enum UiColor {
     Reset,
@@ -143,6 +190,12 @@ pub enum UiColor {
     White,
 
     Rgb(u8, u8, u8),
+}
+
+impl Default for UiColor {
+    fn default() -> Self {
+        Self::White
+    }
 }
 
 impl UiColor {
@@ -179,25 +232,77 @@ impl UiColor {
 }
 
 #[derive(Debug, Deserialize)]
+#[serde(default)]
 pub struct AppearanceConfig {
     pub bar: BarColors,
     pub lyrics: LyricsColors,
+    pub playpause: PlayPauseColors,
     pub items: ItemColors,
 }
 
+impl Default for AppearanceConfig {
+    fn default() -> Self {
+        Self {
+            bar: BarColors::default(),
+            lyrics: LyricsColors::default(),
+            playpause: PlayPauseColors::default(),
+            items: ItemColors::default(),
+        }
+    }
+}
+
 #[derive(Debug, Deserialize)]
+#[serde(default)]
 pub struct BarColors {
     pub foreground: UiColor,
     pub background: UiColor,
 }
 
+impl Default for BarColors {
+    fn default() -> Self {
+        Self {
+            foreground: UiColor::White,
+            background: UiColor::Black,
+        }
+    }
+}
+
 #[derive(Debug, Deserialize)]
+#[serde(default)]
 pub struct LyricsColors {
     pub active: UiColor,
     pub inactive: UiColor,
 }
 
+impl Default for LyricsColors {
+    fn default() -> Self {
+        Self {
+            active: UiColor::White,
+            inactive: UiColor::DarkGray,
+        }
+    }
+}
+
 #[derive(Debug, Deserialize)]
+#[serde(default)]
+pub struct PlayPauseColors {
+    pub play: UiColor,
+    pub pause: UiColor,
+    pub stop: UiColor,
+}
+
+impl Default for PlayPauseColors {
+    fn default() -> Self {
+        Self {
+            play: UiColor::White,
+            pause: UiColor::White,
+            stop: UiColor::White,
+        }
+    }
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(default)]
 pub struct ItemColors {
     pub artwork: UiColor,
     pub title: UiColor,
@@ -208,7 +313,22 @@ pub struct ItemColors {
     pub volume: UiColor,
 }
 
+impl Default for ItemColors {
+    fn default() -> Self {
+        Self {
+            artwork: UiColor::White,
+            title: UiColor::White,
+            album_artist: UiColor::White,
+            progress: UiColor::White,
+            time: UiColor::White,
+            controls: UiColor::White,
+            volume: UiColor::White,
+        }
+    }
+}
+
 #[derive(Debug, Deserialize)]
+#[serde(default)]
 pub struct Config {
     pub title_default: String,
     pub artist_default: String,
@@ -216,7 +336,6 @@ pub struct Config {
     pub art_url_default: String,
 
     pub appearance: AppearanceConfig,
-
     pub layout: LayoutConfig,
 }
 
@@ -251,30 +370,6 @@ impl Default for Config {
             art_url_default: String::new(),
             appearance: AppearanceConfig::default(),
             layout: LayoutConfig::default(),
-        }
-    }
-}
-
-impl Default for AppearanceConfig {
-    fn default() -> Self {
-        Self {
-            bar: BarColors {
-                foreground: UiColor::White,
-                background: UiColor::Black,
-            },
-            lyrics: LyricsColors {
-                active: UiColor::White,
-                inactive: UiColor::DarkGray,
-            },
-            items: ItemColors {
-                artwork: UiColor::White,
-                title: UiColor::White,
-                album_artist: UiColor::White,
-                progress: UiColor::White,
-                time: UiColor::White,
-                controls: UiColor::White,
-                volume: UiColor::White,
-            },
         }
     }
 }
@@ -329,7 +424,7 @@ impl Default for LayoutNode {
                             LayoutItem {
                                 constraint: ConstraintSpec::Percentage(33),
                                 node: LayoutNode::Component {
-                                    kind: Component::CustomText("<<".to_string()),
+                                    kind: Component::CustomText("◀◀".to_string()),
                                     align: Some(AlignmentSpec::Center),
                                 },
                             },
@@ -343,7 +438,7 @@ impl Default for LayoutNode {
                             LayoutItem {
                                 constraint: ConstraintSpec::Percentage(34),
                                 node: LayoutNode::Component {
-                                    kind: Component::CustomText(">>".to_string()),
+                                    kind: Component::CustomText("▶▶".to_string()),
                                     align: Some(AlignmentSpec::Center),
                                 },
                             },

@@ -11,6 +11,7 @@ struct SongRequest<'a> {
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
+#[allow(dead_code)]
 pub struct LyricsResponse {
     pub id: u64,
     pub track_name: String,
@@ -31,7 +32,6 @@ fn lyric_request(song: SongRequest) -> Result<LyricsResponse, Box<dyn std::error
             ("track_name", song.track_name),
             ("artist_name", song.artist_name),
             ("album_name", song.album_name),
-            // ("duration", &song.duration.to_string())
         ])
         .send()?
         .error_for_status()?;

@@ -1,0 +1,100 @@
+title_default: "No track selected"
+artist_default: "Unknown Artist"
+album_default: "Unknown Album"
+art_url_default: ""
+
+appearance:
+  {
+    bar: { foreground: LightCyan, background: Black },
+    lyrics: { active: Yellow, inactive: DarkGray },
+    playpause: { play: Green, pause: Yellow, stop: Red },
+    items: {
+      artwork: White,
+      title: LightCyan,
+      album_artist: Gray,
+      progress: LightCyan,
+      time: White,
+      controls: White,
+      volume: LightCyan,
+    },
+  }
+
+layout:
+  {
+    margin:
+      {
+        horizontal: { Relative: 12 },
+        vertical: { Constant: 2 },
+      },
+    root:
+      {
+        Container:
+          {
+            direction: Vertical,
+            spacing: 2,
+            children:
+              [
+                {
+                  constraint: { Fill: 2 },
+                  node:
+                    {
+                      Container:
+                        {
+                          direction: Horizontal,
+                          spacing: 3,
+                          children:
+                            [
+                              {
+                                constraint: { Ratio: [1, 3] },
+                                node: { Component: { kind: Artwork } },
+                              },
+                              {
+                                constraint: { Ratio: [2, 3] },
+                                node:
+                                  {
+                                    Container:
+                                      {
+                                        direction: Vertical,
+                                        spacing: 1,
+                                        children:
+                                          [
+                                            {
+                                              constraint: { Length: 2 },
+                                              node: { Component: { kind: Title } },
+                                            },
+                                            {
+                                              constraint: { Length: 1 },
+                                              node: { Component: { kind: AlbumArtist } },
+                                            },
+                                            {
+                                              constraint: { Length: 1 },
+                                              node: { Component: { kind: Progress } },
+                                            },
+                                            {
+                                              constraint: { Length: 1 },
+                                              node: { Component: { kind: Time } },
+                                            },
+                                            {
+                                              constraint: { Length: 2 },
+                                              node: { Component: { kind: Controls } },
+                                            },
+                                            {
+                                              constraint: { Length: 1 },
+                                              node: { Component: { kind: Volume } },
+                                            },
+                                          ],
+                                      },
+                                  },
+                              },
+                            ],
+                        },
+                    },
+                },
+                {
+                  constraint: { Fill: 1 },
+                  node: { Component: { kind: Lyrics } },
+                },
+              ],
+          },
+      },
+  }

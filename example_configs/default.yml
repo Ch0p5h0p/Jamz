@@ -7,6 +7,7 @@ appearance:
   {
     bar: { foreground: White, background: Black },
     lyrics: { active: White, inactive: DarkGray },
+    playpause: { play: White, pause: White, stop: White },
     items:
       {
         artwork: White,
@@ -66,7 +67,7 @@ layout:
                                   {
                                     Component:
                                       {
-                                        kind: { CustomText: "<<" },
+                                        kind: { CustomText: "◀◀" },
                                         align: Center,
                                       },
                                   },
@@ -85,7 +86,7 @@ layout:
                                   {
                                     Component:
                                       {
-                                        kind: { CustomText: ">>" },
+                                        kind: { CustomText: "▶▶" },
                                         align: Center,
                                       },
                                   },

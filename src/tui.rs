@@ -1,5 +1,5 @@
-use std::io;
 use std::cell::RefCell;
+use std::io;
 
 use crossterm::event::{self, Event, KeyCode, KeyEvent, KeyEventKind};
 use mpris::PlaybackStatus;
@@ -7,10 +7,10 @@ use ratatui::{
     DefaultTerminal, Frame,
     buffer::Buffer,
     layout::{Alignment, Constraint, Layout, Margin, Rect},
-    style::{Color, Style, Stylize},
+    style::{Style, Stylize},
     symbols::border,
-    text::{Line, Text},
-    widgets::{Block, Borders, Clear, Gauge, LineGauge, Padding, Paragraph, Row, Table, Widget},
+    text::Line,
+    widgets::{Block, Clear, LineGauge, Padding, Paragraph, Row, Table, Widget},
 };
 
 use ratatui_image::picker::Picker;
@@ -18,32 +18,41 @@ use ratatui_image::{Image, Resize};
 
 use std::time::Duration;
 
-use crate::{config, songdata::SongData};
+use crate::{
+    config::{self, AlignmentSpec},
+    songdata::SongData,
+};
 
 const FRAME_DURATION: Duration = Duration::from_millis(100);
 
-pub struct App {
+pub struct App<'a> {
     running: bool,
     help_panel: bool,
     player: mpris::Player,
 
     protocol: RefCell<Option<ratatui_image::protocol::Protocol>>,
-
     songdata: SongData,
-
     picker: Picker,
+
+    config: &'a config::Config,
 }
 
-impl App {
-    pub fn new(config: &config::Config) -> Self {
+impl<'a> App<'a> {
+    pub fn new(config: &'a config::Config) -> Self {
         let finder = match mpris::PlayerFinder::new() {
             Ok(f) => f,
-            Err(e) => panic!("PlayerFinder error: {e}"),
+            Err(e) => {
+                println!("PlayerFinder error: {e}");
+                std::process::exit(1)
+            }
         };
 
         let player = match finder.find_active() {
             Ok(p) => p,
-            Err(e) => panic!("Failed to find active player: {e}"),
+            Err(e) => {
+                println!("Failed to find active player: {e}");
+                std::process::exit(1)
+            }
         };
 
         let picker = Picker::from_query_stdio().expect("Failed to detect terminal image support");
@@ -58,12 +67,13 @@ impl App {
             protocol: RefCell::new(None),
             songdata,
             picker,
+            config,
         }
     }
 
-    pub fn run(&mut self, terminal: &mut DefaultTerminal, config: &config::Config) -> io::Result<()> {
+    pub fn run(&mut self, terminal: &mut DefaultTerminal) -> io::Result<()> {
         loop {
-            self.update_track(config);
+            self.update_track();
 
             terminal.draw(|frame| self.draw(frame))?;
 
@@ -104,14 +114,24 @@ impl App {
             KeyCode::Char('h') => self
                 .player
                 .set_position(
-                    self.songdata.current_track.as_ref().unwrap().track_id.clone(),
+                    self.songdata
+                        .current_track
+                        .as_ref()
+                        .unwrap()
+                        .track_id
+                        .clone(),
                     &(position.saturating_sub(Duration::from_secs(15))),
                 )
                 .unwrap(),
             KeyCode::Char('l') => self
                 .player
                 .set_position(
-                    self.songdata.current_track.as_ref().unwrap().track_id.clone(),
+                    self.songdata
+                        .current_track
+                        .as_ref()
+                        .unwrap()
+                        .track_id
+                        .clone(),
                     &(position.saturating_add(Duration::from_secs(15))),
                 )
                 .unwrap(),
@@ -145,150 +165,246 @@ impl App {
         self.help_panel = !self.help_panel;
     }
 
-    fn update_track(&mut self, config: &config::Config) {
-        if self.songdata.update(&self.player, config) {
+    fn update_track(&mut self) {
+        if self.songdata.update(&self.player, self.config) {
             *self.protocol.borrow_mut() = None;
+        }
+    }
+
+    fn render_layout(&self, node: &config::LayoutNode, area: Rect, buf: &mut Buffer) {
+        match node {
+            config::LayoutNode::Container {
+                direction,
+                spacing,
+                children,
+            } => {
+                let constraints: Vec<Constraint> =
+                    children.iter().map(|c| c.constraint.to_ratatui()).collect();
+
+                let layout = match direction {
+                    config::Direction::Vertical => Layout::vertical(constraints),
+                    config::Direction::Horizontal => Layout::horizontal(constraints),
+                }
+                .spacing(*spacing);
+
+                let areas = layout.split(area);
+
+                for (child, child_area) in children.iter().zip(areas.iter()) {
+                    self.render_layout(&child.node, *child_area, buf);
+                }
+            }
+
+            config::LayoutNode::Component { kind, align } => {
+                self.render_component(kind, *align, area, buf);
+            }
+        }
+    }
+
+    fn render_component(
+        &self,
+        kind: &config::Component,
+        align: Option<config::AlignmentSpec>,
+        area: Rect,
+        buf: &mut Buffer,
+    ) {
+        let current_song = match &self.songdata.current_track {
+            Some(t) => t,
+            None => return,
+        };
+        let position = self.player.get_position().unwrap_or(Duration::ZERO);
+        match kind {
+            config::Component::Artwork => {
+                if let Some(image) = &self.songdata.image {
+                    let mut protocol = self.protocol.borrow_mut();
+
+                    if protocol.is_none() {
+                        *protocol = self
+                            .picker
+                            .new_protocol(image.clone(), area.as_size(), Resize::Fit(None))
+                            .ok();
+                    }
+
+                    if let Some(protocol) = protocol.as_ref() {
+                        let image_size = protocol.size();
+
+                        let image_area = Rect {
+                            x: area.x + (area.width.saturating_sub(image_size.width)) / 2,
+                            y: area.y + (area.height.saturating_sub(image_size.height)) / 2,
+                            width: image_size.width.min(area.width),
+                            height: image_size.height.min(area.height),
+                        };
+
+                        Image::new(&protocol).render(image_area, buf);
+                    }
+                }
+            }
+
+            config::Component::Title => {
+                Paragraph::new(current_song.title.clone())
+                    .style(Style::new().fg(self.config.appearance.items.title.to_ratatui()))
+                    .alignment(
+                        align
+                            .map(AlignmentSpec::to_ratatui)
+                            .unwrap_or(Alignment::Left),
+                    )
+                    .render(area, buf);
+            }
+
+            config::Component::AlbumArtist => {
+                Paragraph::new(format!("{} - {}", current_song.album, current_song.artists))
+                    .style(Style::new().fg(self.config.appearance.items.album_artist.to_ratatui()))
+                    .alignment(
+                        align
+                            .map(AlignmentSpec::to_ratatui)
+                            .unwrap_or(Alignment::Left),
+                    )
+                    .render(area, buf);
+            }
+
+            config::Component::Progress => {
+                let progress = position.as_secs_f64() / current_song.duration.as_secs_f64();
+
+                LineGauge::default()
+                    .filled_style(
+                        Style::new().fg(self.config.appearance.bar.foreground.to_ratatui()),
+                    )
+                    .unfilled_style(
+                        Style::new().fg(self.config.appearance.bar.background.to_ratatui()),
+                    )
+                    .label("")
+                    .ratio(progress.clamp(0.0, 1.0))
+                    .render(area, buf);
+            }
+
+            config::Component::Time => {
+                Paragraph::new(format!(
+                    "{} / {}",
+                    format_duration(position),
+                    format_duration(current_song.duration)
+                ))
+                .style(Style::new().fg(self.config.appearance.items.time.to_ratatui()))
+                .alignment(
+                    align
+                        .map(AlignmentSpec::to_ratatui)
+                        .unwrap_or(Alignment::Left),
+                )
+                .render(area, buf);
+            }
+
+            config::Component::PlayPause => {
+                Paragraph::new(match self.player.get_playback_status().unwrap() {
+                    PlaybackStatus::Paused => "▶",
+                    PlaybackStatus::Playing => "⏸",
+                    PlaybackStatus::Stopped => "⏹",
+                })
+                .style(
+                    Style::new().fg(match self.player.get_playback_status().unwrap() {
+                        PlaybackStatus::Paused => self.config.appearance.playpause.pause,
+                        PlaybackStatus::Playing => self.config.appearance.playpause.play,
+                        PlaybackStatus::Stopped => self.config.appearance.playpause.stop,
+                    }
+                    .to_ratatui()),
+                )
+                .alignment(
+                    align
+                        .map(AlignmentSpec::to_ratatui)
+                        .unwrap_or(Alignment::Left),
+                )
+                .render(area, buf);
+            }
+
+            config::Component::Lyrics => {
+                if let Some(lyrics) = &self.songdata.lyrics {
+                    let timed_lines = lyrics.get_timed_lines();
+
+                    let timestamp = format!(
+                        "{:02}:{:02}.{:02}",
+                        position.as_secs() / 60,
+                        position.as_secs() % 60,
+                        position.subsec_millis() / 10,
+                    );
+
+                    let timestamp = lrc::TimeTag::from_str(&timestamp).unwrap();
+
+                    let start = lyrics.find_timed_line_index(timestamp).unwrap_or(0);
+
+                    let lines: Vec<Line> = timed_lines
+                        .iter()
+                        .skip(start)
+                        .take(area.height as usize)
+                        .enumerate()
+                        .map(|(i, (_, text))| {
+                            let color = if i == 0 {
+                                self.config.appearance.lyrics.active.to_ratatui()
+                            } else {
+                                self.config.appearance.lyrics.inactive.to_ratatui()
+                            };
+
+                            Line::styled(text.to_string(), Style::default().fg(color))
+                        })
+                        .collect();
+
+                    Paragraph::new(lines)
+                        .alignment(
+                            align
+                                .map(AlignmentSpec::to_ratatui)
+                                .unwrap_or(Alignment::Left),
+                        )
+                        .render(area, buf);
+                } else {
+                    Paragraph::new("No lyrics found")
+                        .alignment(
+                            align
+                                .map(AlignmentSpec::to_ratatui)
+                                .unwrap_or(Alignment::Left),
+                        )
+                        .render(area, buf);
+                }
+            }
+
+            config::Component::Volume => {
+                LineGauge::default()
+                    .filled_style(Style::new().white().on_black())
+                    .unfilled_style(Style::new().black().on_black())
+                    .label("Vol: ")
+                    .ratio(self.player.get_volume().unwrap().clamp(0.0, 1.0))
+                    .render(area, buf);
+            }
+
+            config::Component::Spacer => {}
+
+            config::Component::Controls => {}
+
+            config::Component::CustomText(text) => {
+                Paragraph::new(text.as_str())
+                    .alignment(
+                        align
+                            .map(AlignmentSpec::to_ratatui)
+                            .unwrap_or(Alignment::Left),
+                    )
+                    .render(area, buf);
+            }
         }
     }
 }
 
-impl Widget for &App {
+impl Widget for &App<'_> {
     fn render(self, area: Rect, buf: &mut Buffer) {
         let width = area.width;
+        let height = area.height;
 
         let area = area.inner(Margin {
-            horizontal: width / 6,
-            vertical: 2,
+            horizontal: match self.config.layout.margin.horizontal {
+                config::MarginType::Relative(m) => width / m,
+                config::MarginType::Constant(m) => m,
+            },
+            vertical: match self.config.layout.margin.vertical {
+                config::MarginType::Relative(m) => height / m,
+                config::MarginType::Constant(m) => m,
+            },
         });
 
-        let layout = Layout::vertical([
-            Constraint::Length(16), // image
-            Constraint::Length(1),  // title
-            Constraint::Length(1),  // album + artist
-            Constraint::Length(1),  // progress bar
-            Constraint::Length(1),  // time
-            Constraint::Length(2),  // buttons
-            Constraint::Length(16), // lyrics
-            Constraint::Length(1),  // spacer
-            Constraint::Length(1),  // volume
-        ])
-        .split(area);
-
-        let buttons = Layout::horizontal([
-            Constraint::Percentage(33),
-            Constraint::Percentage(33),
-            Constraint::Percentage(33),
-        ])
-        .split(layout[5]);
-
-        let current_song = match &self.songdata.current_track {
-            Some(t) => t,
-            None => return
-        };
-
-        if let Some(image) = &self.songdata.image {
-            let mut protocol = self.protocol.borrow_mut();
-
-            if protocol.is_none() {
-                *protocol = self.picker
-                    .new_protocol(image.clone(), layout[0].as_size(), Resize::Fit(None)).ok();
-            }
-
-            if let Some(protocol) = protocol.as_ref() {
-                let image_size = protocol.size();
-
-                let image_area = Rect {
-                    x: layout[0].x + (layout[0].width.saturating_sub(image_size.width)) / 2,
-                    y: layout[0].y + (layout[0].height.saturating_sub(image_size.height + 1)) / 2 - 1,
-                    width: image_size.width.min(layout[0].width),
-                    height: image_size.height.min(layout[0].height),
-                };
-
-                Image::new(&protocol).render(image_area, buf);
-            }
-        }
-
-        Paragraph::new(current_song.title.clone())
-            // .style(Style::new().red().on_black().bold())
-            .centered()
-            .render(layout[1], buf);
-
-        Paragraph::new(format!("{} - {}", current_song.album, current_song.artists))
-            .centered()
-            .render(layout[2], buf);
-
-        let position = self.player.get_position().unwrap_or(Duration::ZERO);
-        // let duration = metadata.length().unwrap_or(Duration::ZERO);
-        let progress = position.as_secs_f64() / current_song.duration.as_secs_f64();
-
-        LineGauge::default()
-            .filled_style(Style::new().white().on_black())
-            .unfilled_style(Style::new().black().on_black())
-            .label("")
-            .ratio(progress.clamp(0.0, 1.0))
-            .render(layout[3], buf);
-
-        Paragraph::new(format!(
-            "{} / {}",
-            format_duration(position),
-            format_duration(current_song.duration)
-        ))
-        .centered()
-        .render(layout[4], buf);
-
-        Paragraph::new(match self.player.get_playback_status().unwrap() {
-            PlaybackStatus::Paused => "▶",
-            PlaybackStatus::Playing => "⏸",
-            PlaybackStatus::Stopped => "⏹",
-        })
-        .centered()
-        .render(buttons[1], buf);
-
-        Paragraph::new("◀◀").centered().render(buttons[0], buf);
-        Paragraph::new("▶▶").centered().render(buttons[2], buf);
-
-        // Lyrics
-        if let Some(lyrics) = &self.songdata.lyrics {
-            let timed_lines = lyrics.get_timed_lines();
-
-            let timestamp = format!(
-                "{:02}:{:02}.{:02}",
-                position.as_secs() / 60,
-                position.as_secs() % 60,
-                position.subsec_millis() / 10,
-            );
-
-            let timestamp = lrc::TimeTag::from_str(&timestamp).unwrap();
-
-            let start = lyrics.find_timed_line_index(timestamp).unwrap_or(0);
-
-            let lines: Vec<Line> = timed_lines
-                .iter()
-                .skip(start)
-                .take(layout[6].height as usize)
-                .enumerate()
-                .map(|(i, (_, text))| {
-                    let color = if i == 0 {
-                        Color::White
-                    } else {
-                        Color::DarkGray
-                    };
-
-                    Line::styled(text.to_string(), Style::default().fg(color))
-                })
-                .collect();
-
-            Paragraph::new(lines).render(layout[6], buf);
-        } else {
-            Paragraph::new("No lyrics found").render(layout[6], buf);
-        }
-
-        LineGauge::default()
-            .filled_style(Style::new().white().on_black())
-            .unfilled_style(Style::new().black().on_black())
-            .label("Vol: ")
-            .ratio(self.player.get_volume().unwrap().clamp(0.0, 1.0))
-            .render(layout[8], buf);
+        self.render_layout(&self.config.layout.root, area, buf);
 
         if self.help_panel {
             let help_area = area.centered(Constraint::Percentage(50), Constraint::Percentage(60));
@@ -300,9 +416,7 @@ impl Widget for &App {
                 .padding(Padding::symmetric(2, 1));
 
             let help_rows = vec![
-                Row::new(vec![
-                    Line::from("Music Controls").bold().underlined(),
-                ]),
+                Row::new(vec![Line::from("Music Controls").bold().underlined()]),
                 Row::new(vec![
                     Line::from("Next song"),
                     Line::from("j/→").right_aligned(),
@@ -323,12 +437,8 @@ impl Widget for &App {
                     Line::from("Toggle play/pause"),
                     Line::from("p").right_aligned(),
                 ]),
-                Row::new(vec![
-                    Line::from(""),
-                ]),
-                Row::new(vec![
-                    Line::from("Volume Controls").bold().underlined(),
-                ]),
+                Row::new(vec![Line::from("")]),
+                Row::new(vec![Line::from("Volume Controls").bold().underlined()]),
                 Row::new(vec![
                     Line::from("Volume Up"),
                     Line::from("u").right_aligned(),
@@ -337,12 +447,8 @@ impl Widget for &App {
                     Line::from("Volume Down"),
                     Line::from("i").right_aligned(),
                 ]),
-                Row::new(vec![
-                    Line::from(""),
-                ]),
-                Row::new(vec![
-                    Line::from("App Controls").bold().underlined(),
-                ]),
+                Row::new(vec![Line::from("")]),
+                Row::new(vec![Line::from("App Controls").bold().underlined()]),
                 Row::new(vec![
                     Line::from("Show help"),
                     Line::from("?").right_aligned(),
@@ -351,10 +457,7 @@ impl Widget for &App {
                     Line::from("Clear cache for current song"),
                     Line::from("O").right_aligned(),
                 ]),
-                Row::new(vec![
-                    Line::from("Quit"),
-                    Line::from("Q").right_aligned()
-                ]),
+                Row::new(vec![Line::from("Quit"), Line::from("Q").right_aligned()]),
             ];
 
             let help_widths = [Constraint::Fill(1), Constraint::Length(3)];
