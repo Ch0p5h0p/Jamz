@@ -12,7 +12,7 @@ A MPRIS Controller and display
 While you have a player running, (eg. Spotify, YouTube Music, Cider), run `jamz` in your terminal. 
 Jamz has a builtin default config, but configuration changes may be made in `~/.config/Jamz/config.yml`
 
-See [the default config](example_configs/default.yml) for the default config. That folder also contains
+See [this file](example_configs/default.yml) for the default config. That folder also contains
 two more example configurations
 
 Ideally, you should have a Nerd Font installed to get the glyphs, but if you don't, the symbols are
