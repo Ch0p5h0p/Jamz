@@ -1,6 +1,10 @@
 [package]
 name = "jamz"
-version = "0.1.0"
+version = "1.0.0"
+authors = ["Ch0p5h0p"]
+description = "Terminal MPRIS display and controller"
+license = "MIT"
+repository = "https://github.com/Ch0p5h0p/Jamz"
 edition = "2024"
 
 [dependencies]
