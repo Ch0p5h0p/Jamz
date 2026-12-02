@@ -419,6 +419,45 @@ impl Default for ShuffleStatusSymbols {
     }
 }
 
+#[derive(Debug, Copy, Clone, Deserialize)]
+#[serde(default)]
+pub struct Keybinds {
+    pub next_track: char,
+    pub prev_track: char,
+    pub forward: char,
+    pub rewind: char,
+    pub toggle_shuffle: char,
+    pub cycle_loop: char,
+    pub clear_song_cache: char,
+    pub volume_up: char,
+    pub volume_down: char,
+    pub toggle_pause: char,
+    pub quit: char,
+    pub help: char,
+}
+
+impl Default for Keybinds {
+    fn default() -> Self {
+        Self {
+            next_track: 'j',
+            prev_track: 'k',
+            forward: 'l',
+            rewind: 'h',
+            toggle_shuffle: 'y',
+            cycle_loop: 'o',
+            clear_song_cache: 'Z',
+            volume_up: 'u',
+            volume_down: 'i',
+            toggle_pause: 'p',
+            quit: 'Q',
+            help: '?',
+        }
+    }
+}
+
+
+
+
 #[derive(Debug, Deserialize)]
 #[serde(default)]
 pub struct Config {
@@ -429,6 +468,8 @@ pub struct Config {
     pub playpause_symbols: PlayPauseSymbols,
     pub loopstatus_symbols: LoopStatusSymbols,
     pub shufflestatus_symbols: ShuffleStatusSymbols,
+
+    pub keybinds: Keybinds,
 
     pub appearance: AppearanceConfig,
     pub layout: LayoutConfig,
@@ -466,6 +507,7 @@ impl Default for Config {
             playpause_symbols: PlayPauseSymbols::default(),
             loopstatus_symbols: LoopStatusSymbols::default(),
             shufflestatus_symbols: ShuffleStatusSymbols::default(),
+            keybinds: Keybinds::default(),
 
             appearance: AppearanceConfig::default(),
             layout: LayoutConfig::default(),

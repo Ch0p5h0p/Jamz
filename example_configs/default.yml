@@ -3,24 +3,26 @@ artist_default: "No artist"
 album_default: "No album"
 art_url_default: ""
 
-playpause_symbols:
-  {
-    play: "▶",
-    pause: "⏸",
-    stop: "⏹",
-  }
+playpause_symbols: { play: "▶", pause: "⏸", stop: "⏹" }
 
-loopstatus_symbols:
-  {
-    none: "󰑗",
-    track: "󰑘",
-    playlist: "󰑖",
-  }
+loopstatus_symbols: { none: "󰑗", track: "󰑘", playlist: "󰑖" }
 
-shufflestatus_symbols:
+shufflestatus_symbols: { on: "󰒟", off: "󰒞" }
+
+keybinds:
   {
-    on: "󰒟",
-    off: "󰒞",
+    next_track: "j",
+    prev_track: "k",
+    forward: "l",
+    rewind: "h",
+    toggle_shuffle: "y",
+    cycle_loop: "o",
+    clear_song_cache: "Z",
+    volume_up: "u",
+    volume_down: "i",
+    toggle_pause: "p",
+    quit: "Q",
+    help: "?",
   }
 
 appearance:
@@ -53,26 +55,11 @@ layout:
             spacing: 0,
             children:
               [
-                {
-                  constraint: { Length: 16 },
-                  node: { Component: { kind: Artwork, align: null } },
-                },
-                {
-                  constraint: { Length: 1 },
-                  node: { Component: { kind: Title, align: Center } },
-                },
-                {
-                  constraint: { Length: 1 },
-                  node: { Component: { kind: AlbumArtist, align: Center } },
-                },
-                {
-                  constraint: { Length: 1 },
-                  node: { Component: { kind: Progress, align: null } },
-                },
-                {
-                  constraint: { Length: 1 },
-                  node: { Component: { kind: Time, align: Center } },
-                },
+                { constraint: { Length: 16 }, node: { Component: { kind: Artwork, align: null } } },
+                { constraint: { Length: 1 }, node: { Component: { kind: Title, align: Center } } },
+                { constraint: { Length: 1 }, node: { Component: { kind: AlbumArtist, align: Center } } },
+                { constraint: { Length: 1 }, node: { Component: { kind: Progress, align: null } } },
+                { constraint: { Length: 1 }, node: { Component: { kind: Time, align: Center } } },
                 {
                   constraint: { Length: 2 },
                   node:
@@ -85,66 +72,31 @@ layout:
                             [
                               {
                                 constraint: { Percentage: 20 },
-                                node:
-                                  {
-                                    Component:
-                                      {
-                                        kind: { CustomText: "◀◀" },
-                                        align: Center,
-                                      },
-                                  },
+                                node: { Component: { kind: { CustomText: "◀◀" }, align: Center } },
                               },
                               {
                                 constraint: { Percentage: 20 },
-                                node:
-                                  {
-                                    Component:
-                                      { kind: ShuffleStatus, align: Center },
-                                  },
+                                node: { Component: { kind: ShuffleStatus, align: Center } },
                               },
                               {
                                 constraint: { Percentage: 20 },
-                                node:
-                                  {
-                                    Component:
-                                      { kind: PlayPause, align: Center },
-                                  },
+                                node: { Component: { kind: PlayPause, align: Center } },
                               },
                               {
                                 constraint: { Percentage: 20 },
-                                node:
-                                  {
-                                    Component:
-                                      { kind: LoopStatus, align: Center },
-                                  },
+                                node: { Component: { kind: LoopStatus, align: Center } },
                               },
                               {
                                 constraint: { Percentage: 20 },
-                                node:
-                                  {
-                                    Component:
-                                      {
-                                        kind: { CustomText: "▶▶" },
-                                        align: Center,
-                                      },
-                                  },
+                                node: { Component: { kind: { CustomText: "▶▶" }, align: Center } },
                               },
                             ],
                         },
                     },
                 },
-                {
-                  constraint: { Length: 16 },
-                  node: { Component: { kind: Lyrics, align: null } },
-                },
-                {
-                  constraint: { Length: 1 },
-                  node: { Component: { kind: Spacer, align: null } },
-                },
-                {
-                  constraint: { Length: 1 },
-                  node: { Component: { kind: Volume, align: null } },
-                },
+                { constraint: { Length: 16 }, node: { Component: { kind: Lyrics, align: null } } },
+                { constraint: { Length: 1 }, node: { Component: { kind: Spacer, align: null } } },
+                { constraint: { Length: 1 }, node: { Component: { kind: Volume, align: null } } },
               ],
           },
       },

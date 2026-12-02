@@ -1,6 +1,6 @@
 [package]
 name = "jamz"
-version = "1.1.0"
+version = "1.2.0"
 authors = ["Ch0p5h0p"]
 description = "Terminal MPRIS display and controller"
 license = "MIT"

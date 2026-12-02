@@ -19,8 +19,7 @@ use ratatui_image::{Image, Resize};
 use std::time::Duration;
 
 use crate::{
-    config::{self, AlignmentSpec},
-    songdata::SongData,
+    config::{self, AlignmentSpec}, songdata::SongData,
 };
 
 const FRAME_DURATION: Duration = Duration::from_millis(100);
@@ -107,11 +106,13 @@ impl<'a> App<'a> {
     fn handle_key_event(&mut self, key_event: KeyEvent) {
         let position = self.player.get_position().unwrap_or(Duration::ZERO);
 
+        let keybinds = self.config.keybinds;
+
         match key_event.code {
-            KeyCode::Char('Q') => self.exit(),
-            KeyCode::Char('j') | KeyCode::Left => self.player.next().unwrap(),
-            KeyCode::Char('k') | KeyCode::Right => self.player.previous().unwrap(),
-            KeyCode::Char('h') => self
+            code if code == KeyCode::Char(keybinds.quit) => self.exit(),
+            code if code == KeyCode::Char(keybinds.next_track) => self.player.next().unwrap(),
+            code if code == KeyCode::Char(keybinds.prev_track) => self.player.previous().unwrap(),
+            code if code == KeyCode::Char(keybinds.rewind) => self
                 .player
                 .set_position(
                     self.songdata
@@ -123,7 +124,7 @@ impl<'a> App<'a> {
                     &(position.saturating_sub(Duration::from_secs(15))),
                 )
                 .unwrap(),
-            KeyCode::Char('l') => self
+            code if code == KeyCode::Char(keybinds.forward) => self
                 .player
                 .set_position(
                     self.songdata
@@ -135,29 +136,29 @@ impl<'a> App<'a> {
                     &(position.saturating_add(Duration::from_secs(15))),
                 )
                 .unwrap(),
-            KeyCode::Char('o') => self
+            code if code == KeyCode::Char(keybinds.toggle_shuffle) => self
                 .player
                 .set_shuffle(!self.player.get_shuffle().unwrap()).unwrap(),
-            KeyCode::Char('y') => self
+            code if code == KeyCode::Char(keybinds.cycle_loop) => self
                 .player
                 .set_loop_status(match self.player.get_loop_status().unwrap() {
                     LoopStatus::None => LoopStatus::Playlist,
                     LoopStatus::Playlist => LoopStatus::Track,
                     LoopStatus::Track => LoopStatus::None,
                 }).unwrap(),
-            KeyCode::Char(' ') | KeyCode::Char('p') => self.player.play_pause().unwrap(),
-            KeyCode::Char('Z') => {
+            code if code == KeyCode::Char(keybinds.toggle_pause) => self.player.play_pause().unwrap(),
+            code if code == KeyCode::Char(keybinds.clear_song_cache) => {
                 self.songdata.clear_cache();
             }
-            KeyCode::Char('u') => self
+            code if code == KeyCode::Char(keybinds.volume_up) => self
                 .player
                 .set_volume(self.player.get_volume().unwrap() + 0.1)
                 .unwrap(),
-            KeyCode::Char('i') => self
+            code if code == KeyCode::Char(keybinds.volume_down) => self
                 .player
                 .set_volume(self.player.get_volume().unwrap() - 0.1)
                 .unwrap(),
-            KeyCode::Char('?') => self.help_panel(),
+            code if code == KeyCode::Char(keybinds.help) => self.help_panel(),
             KeyCode::Esc => {
                 if self.help_panel {
                     self.help_panel = false;
