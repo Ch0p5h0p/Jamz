@@ -1,5 +1,7 @@
 # Jamz
 
+[![Crate Badge]][Crate]
+
 A MPRIS Controller and display
 
 ## Features
@@ -17,3 +19,6 @@ two more example configurations
 
 Ideally, you should have a Nerd Font installed to get the glyphs, but if you don't, the symbols are
 configurable, so you can replace the nerd fonts symbols with ones you can render in your config file
+
+[Crate]: https://crates.io/crates/jamz
+[Crate Badge]: https://img.shields.io/crates/v/Jamz?logo=rust&style=flat-square&color=E05D44
