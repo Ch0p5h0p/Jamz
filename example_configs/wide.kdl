@@ -1,0 +1,173 @@
+title_default "No track selected"
+artist_default "Unknown Artist"
+album_default "Unknown Album"
+art_url_default ""
+
+playpause_symbols {
+    play "▶"
+    pause "⏸"
+    stop "⏹"
+}
+
+loopstatus_symbols {
+    none "󰑗"
+    track "󰑘"
+    playlist "󰑖"
+}
+
+shufflestatus_symbols {
+    on "󰒟"
+    off "󰒞"
+}
+
+appearance {
+    bar {
+        foreground "LightCyan"
+        background "Black"
+    }
+
+    lyrics {
+        active "Yellow"
+        inactive "DarkGray"
+    }
+
+    playpause {
+        play "Green"
+        pause "Yellow"
+        stop "Red"
+    }
+
+    loopstatus {
+        none "White"
+        track "LightCyan"
+        playlist "Yellow"
+    }
+
+    shufflestatus {
+        on "LightGreen"
+        off "White"
+    }
+
+    items {
+        artwork "White"
+        title "LightCyan"
+        album_artist "Gray"
+        progress "LightCyan"
+        time "White"
+        volume "LightCyan"
+    }
+}
+
+layout {
+    margin {
+        horizontal (Relative) 12
+        vertical (Constant) 2
+    }
+
+    (Container)root {
+        direction "Vertical"
+        spacing 2
+
+        children {
+            constraint (Fill) 2
+
+            (Container)node {
+                direction "Horizontal"
+                spacing 3
+
+                children {
+                    (Ratio)constraint 1 3
+
+                    (Component)node {
+                        kind "Artwork"
+                    }
+                }
+
+                children {
+                    (Ratio)constraint 2 3
+
+                    (Container)node {
+                        direction "Vertical"
+                        spacing 1
+
+                        children {
+                            constraint (Length) 2
+                            (Component)node {
+                                kind "Title"
+                            }
+                        }
+
+                        children {
+                            constraint (Length) 1
+                            (Component)node {
+                                kind "AlbumArtist"
+                            }
+                        }
+
+                        children {
+                            constraint (Length) 1
+                            (Component)node {
+                                kind "Progress"
+                            }
+                        }
+
+                        children {
+                            constraint (Length) 1
+                            (Component)node {
+                                kind "Time"
+                            }
+                        }
+
+                        children {
+                            constraint (Length) 2
+
+                            (Container)node {
+                                direction "Horizontal"
+                                spacing 1
+
+                                children {
+                                    constraint (Percentage) 25
+                                    (Component)node {
+                                        kind "ShuffleStatus"
+                                        align "Center"
+                                    }
+                                }
+
+                                children {
+                                    constraint (Percentage) 50
+                                    (Component)node {
+                                        kind "PlayPause"
+                                        align "Center"
+                                    }
+                                }
+
+                                children {
+                                    constraint (Percentage) 25
+                                    (Component)node {
+                                        kind "LoopStatus"
+                                        align "Center"
+                                    }
+                                }
+                            }
+                        }
+
+                        children {
+                            constraint (Length) 1
+                            (Component)node {
+                                kind "Volume"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        children {
+            constraint (Fill) 1
+            (Component)node {
+                kind "Lyrics"
+            }
+        }
+    }
+}
+

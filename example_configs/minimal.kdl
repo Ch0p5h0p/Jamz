@@ -1,0 +1,92 @@
+title_default "Nothing playing"
+artist_default "Unknown Artist"
+album_default "Unknown Album"
+art_url_default ""
+
+appearance {
+    bar {
+        foreground "White"
+        background "Black"
+    }
+
+    lyrics {
+        active "LightYellow"
+        inactive "DarkGray"
+    }
+
+    playpause {
+        play "LightGreen"
+        pause "LightYellow"
+        stop "LightRed"
+    }
+
+    items {
+        artwork "White"
+        title "White"
+        album_artist "Gray"
+        progress "LightCyan"
+        time "Gray"
+        controls "White"
+        volume "Gray"
+    }
+}
+
+layout {
+    margin {
+        horizontal (Relative) 6
+        vertical (Constant) 1
+    }
+
+    (Container)root {
+        direction "Vertical"
+        spacing 1
+
+        children {
+            constraint (Length) 14
+            (Component)node {
+                kind "Artwork"
+                align "Center"
+            }
+        }
+
+        children {
+            constraint (Length) 1
+            (Component)node {
+                kind "Title"
+                align "Center"
+            }
+        }
+
+        children {
+            constraint (Length) 1
+            (Component)node {
+                kind "AlbumArtist"
+                align "Center"
+            }
+        }
+
+        children {
+            constraint (Length) 1
+            (Component)node {
+                kind "Progress"
+            }
+        }
+
+        children {
+            constraint (Length) 1
+            (Component)node {
+                kind "Time"
+                align "Center"
+            }
+        }
+
+        children {
+            constraint (Length) 1
+            (Component)node {
+                kind "Volume"
+                align "Center"
+            }
+        }
+    }
+}
+

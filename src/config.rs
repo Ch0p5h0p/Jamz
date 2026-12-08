@@ -509,10 +509,10 @@ impl Config {
             Err(_) => return Self::default(),
         };
 
-        match serde_saphyr::from_str(&contents) {
+        match kdl_serde::from_str(&contents) {
             Ok(config) => config,
             Err(e) => {
-                eprintln!("Failed to parse config: {e}");
+                eprintln!("Failed to parse config:\n{e:#?}");
                 Self::default()
             }
         }

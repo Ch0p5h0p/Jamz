@@ -1,0 +1,212 @@
+title_default "No title"
+artist_default "No artist"
+album_default "No album"
+art_url_default ""
+
+playpause_symbols {
+    play "▶"
+    pause "⏸"
+    stop "⏹"
+}
+
+loopstatus_symbols {
+    none "󰑗"
+    track "󰑘"
+    playlist "󰑖"
+}
+
+shufflestatus_symbols {
+    on "󰒟"
+    off "󰒞"
+}
+
+keybinds {
+    next_track "j"
+    prev_track "k"
+    forward "l"
+    rewind "h"
+    toggle_shuffle "y"
+    cycle_loop "o"
+    clear_song_cache "Z"
+    volume_up "u"
+    volume_down "i"
+    toggle_pause "p"
+    quit "Q"
+    help "?"
+}
+
+appearance {
+    bar {
+        foreground "White"
+        background "Black"
+    }
+
+    lyrics {
+        active "White"
+        inactive "DarkGray"
+    }
+
+    playpause {
+        play "White"
+        pause "White"
+        stop "White"
+    }
+
+    loopstatus {
+        none "White"
+        track "White"
+        playlist "White"
+    }
+
+    shufflestatus {
+        on "White"
+        off "White"
+    }
+
+    items {
+        artwork "White"
+        title "White"
+        album_artist "White"
+        progress "White"
+        time "White"
+        controls "White"
+        volume "White"
+    }
+}
+
+layout {
+    margin {
+        horizontal (Relative) 6
+        vertical (Constant) 0
+    }
+
+    (Container)root {
+        direction "Vertical"
+        spacing 0
+
+        children {
+            constraint (Length) 16
+            (Component)node {
+                kind "Artwork"
+            }
+        }
+
+        children {
+            constraint (Length) 1
+            (Component)node {
+                kind "Title"
+                align "Center"
+            }
+        }
+
+        children {
+            constraint (Length) 1
+            (Component)node {
+                kind "AlbumArtist"
+                align "Center"
+            }
+        }
+
+        children {
+            constraint (Length) 1
+            (Component)node {
+                kind "Progress"
+            }
+        }
+
+        children {
+            constraint (Length) 1
+            (Component)node {
+                kind "Time"
+                align "Center"
+            }
+        }
+
+        children {
+            constraint (Length) 2
+
+            (Container)node {
+                direction "Horizontal"
+                spacing 0
+
+                children {
+                    constraint (Percentage) 20
+                    (Component)node {
+                        kind (CustomText) "◀◀"
+                        align "Center"
+                    }
+                }
+
+                children {
+                    constraint (Percentage) 20
+                    (Component)node {
+                        kind "ShuffleStatus"
+                        align "Center"
+                    }
+                }
+
+                children {
+                    constraint (Percentage) 20
+                    (Component)node {
+                        kind "PlayPause"
+                        align "Center"
+                    }
+                }
+
+                children {
+                    constraint (Percentage) 20
+                    (Component)node {
+                        kind "LoopStatus"
+                        align "Center"
+                    }
+                }
+
+                children {
+                    constraint (Percentage) 20
+                    (Component)node {
+                        kind (CustomText) "▶▶"
+                        align "Center"
+                    }
+                }
+            }
+        }
+
+        children {
+            constraint (Length) 16
+
+            (Container)node {
+                direction "Horizontal"
+                spacing 0
+
+                children {
+                    constraint (Percentage) 60
+                    (Component)node {
+                        kind "Lyrics"
+                    }
+                }
+
+                children {
+                    constraint (Percentage) 40
+                    (Component)node {
+                        kind "Queue"
+                    }
+                }
+            }
+        }
+
+        children {
+            constraint (Length) 1
+            (Component)node {
+                kind "Spacer"
+            }
+        }
+
+        children {
+            constraint (Length) 1
+            (Component)node {
+                kind "Volume"
+            }
+        }
+    }
+}
+

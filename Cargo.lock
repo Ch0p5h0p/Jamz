@@ -49,7 +49,7 @@ checksum = "0258346f92c78dbc5b336b9a5b27c64447aa10643bc64e651db2edb145361564"
 dependencies = [
  "anstyle",
  "memchr",
- "unicode-width",
+ "unicode-width 0.2.3",
 ]
 
 [[package]]
@@ -1535,6 +1535,7 @@ dependencies = [
  "crossterm",
  "dirs",
  "image",
+ "kdl-serde",
  "lrc",
  "mpris",
  "ratatui",
@@ -1622,6 +1623,84 @@ checksum = "72f14c90e40a6133f4805b83542a7ed7364f56070b447f56e7f4e90297122209"
 dependencies = [
  "hashbrown",
  "portable-atomic",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "kdl"
+version = "6.7.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "082ddf81b2acd76fe04412655d17befedfff1837db772f8e74c38050d25ed670"
+dependencies = [
+ "miette",
+ "num-traits",
+ "winnow",
+]
+
+[[package]]
+name = "kdl-load"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "aedb77f1d6df09c8c85e7c25fd3ca3176663fcc884c433bc902b70b21dc68401"
+dependencies = [
+ "kdl-span",
+ "kdl-tree",
+ "rayon",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "kdl-nodes"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1d6c5d3e5f015561be4e5a18b7483bbc977db93cabd4b34b8b29c22847878e7c"
+dependencies = [
+ "kdl-span",
+ "kdl-tree",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "kdl-pretty"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "50766fa2d3a919107f349bebac6175d441e31b0041001827c3a8473a6da6a89d"
+dependencies = [
+ "kdl",
+]
+
+[[package]]
+name = "kdl-serde"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d021e367c4706c37aa949f612991dfb8bcd023c2543d554c1b5d842c37275932"
+dependencies = [
+ "kdl",
+ "kdl-load",
+ "kdl-nodes",
+ "kdl-pretty",
+ "kdl-span",
+ "kdl-tree",
+ "serde",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "kdl-span"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "735b4158b4d9a33c0105137d6d49ca2ef077d6afe66a9e3ca89641fe9a725759"
+dependencies = [
+ "kdl-tree",
+]
+
+[[package]]
+name = "kdl-tree"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f88b72885aaa80df5b7b4458de0b655dc7c79397cda1da80e2723ebd14280f8d"
+dependencies = [
+ "kdl",
  "thiserror 2.0.21",
 ]
 
@@ -1805,6 +1884,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "488016bfae457b036d996092f6cb448677611ce4449e970ceaf42695203f218a"
 dependencies = [
  "autocfg",
+]
+
+[[package]]
+name = "miette"
+version = "7.6.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5f98efec8807c63c752b5bd61f862c165c115b0a35685bdcfd9238c7aeb592b7"
+dependencies = [
+ "cfg-if",
+ "unicode-width 0.1.14",
 ]
 
 [[package]]
@@ -2619,7 +2708,7 @@ dependencies = [
  "thiserror 2.0.21",
  "unicode-segmentation",
  "unicode-truncate",
- "unicode-width",
+ "unicode-width 0.2.3",
 ]
 
 [[package]]
@@ -2700,7 +2789,7 @@ dependencies = [
  "strum",
  "time",
  "unicode-segmentation",
- "unicode-width",
+ "unicode-width 0.2.3",
 ]
 
 [[package]]
@@ -3733,8 +3822,14 @@ checksum = "16b380a1238663e5f8a691f9039c73e1cdae598a30e9855f541d29b08b53e9a5"
 dependencies = [
  "itertools",
  "unicode-segmentation",
- "unicode-width",
+ "unicode-width 0.2.3",
 ]
+
+[[package]]
+name = "unicode-width"
+version = "0.1.14"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7dd6e30e90baa6f72411720665d41d89b9a3d039dc45b8faea1ddd07f617f6af"
 
 [[package]]
 name = "unicode-width"
@@ -4241,6 +4336,15 @@ name = "windows_x86_64_msvc"
 version = "0.52.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "589f6da84c646204747d1270a2a5661ea66ed1cced2631d546fdfb155959f9ec"
+
+[[package]]
+name = "winnow"
+version = "0.7.15"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "df79d97927682d2fd8adb29682d1140b343be4ac0f08fd68b7765d9c059d3945"
+dependencies = [
+ "memchr",
+]
 
 [[package]]
 name = "wit-bindgen"
