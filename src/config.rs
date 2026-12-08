@@ -160,6 +160,7 @@ pub enum Component {
     LoopStatus,
     ShuffleStatus,
     CustomText(String),
+    Queue,
 }
 
 impl Default for Component {
@@ -236,6 +237,7 @@ impl UiColor {
 pub struct AppearanceConfig {
     pub bar: BarColors,
     pub lyrics: LyricsColors,
+    pub queue: QueueColors,
     pub playpause: PlayPauseColors,
     pub loopstatus: LoopStatusColors,
     pub shufflestatus: ShuffleStatusColors,
@@ -247,6 +249,7 @@ impl Default for AppearanceConfig {
         Self {
             bar: BarColors::default(),
             lyrics: LyricsColors::default(),
+            queue: QueueColors::default(),
             playpause: PlayPauseColors::default(),
             loopstatus: LoopStatusColors::default(),
             shufflestatus: ShuffleStatusColors::default(),
@@ -267,6 +270,25 @@ impl Default for BarColors {
         Self {
             foreground: UiColor::White,
             background: UiColor::Black,
+        }
+    }
+}
+
+
+#[derive(Debug, Deserialize)]
+#[serde(default)]
+pub struct QueueColors {
+    pub active: UiColor,
+    pub next: UiColor,
+    pub future: UiColor,
+}
+
+impl Default for QueueColors {
+    fn default() -> Self {
+        Self {
+            active: UiColor::LightYellow,
+            next: UiColor::White,
+            future: UiColor::DarkGray,
         }
     }
 }

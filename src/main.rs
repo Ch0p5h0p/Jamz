@@ -4,6 +4,7 @@ mod cover_helper;
 mod songdata;
 mod config;
 mod cli;
+mod queue;
 
 use std::{io, path::PathBuf};
 use clap::Parser;

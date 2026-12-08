@@ -94,7 +94,22 @@ layout:
                         },
                     },
                 },
-                { constraint: { Length: 16 }, node: { Component: { kind: Lyrics, align: null } } },
+                {
+                  constraint: { Length: 16 },
+                  node:
+                    {
+                      Container:
+                        {
+                          direction: Horizontal,
+                          spacing: 0,
+                          children:
+                            [
+                              { constraint: { Percentage: 60 }, node: { Component: { kind: Lyrics, align: null } } },
+                              { constraint: { Percentage: 40 }, node: { Component: { kind: Queue, align: null } } },
+                            ],
+                        },
+                    },
+                },
                 { constraint: { Length: 1 }, node: { Component: { kind: Spacer, align: null } } },
                 { constraint: { Length: 1 }, node: { Component: { kind: Volume, align: null } } },
               ],

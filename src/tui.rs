@@ -19,7 +19,8 @@ use ratatui_image::{Image, Resize};
 use std::time::Duration;
 
 use crate::{
-    config::{self, AlignmentSpec}, songdata::SongData,
+    config::{self, AlignmentSpec},
+    songdata::SongData,
 };
 
 const FRAME_DURATION: Duration = Duration::from_millis(100);
@@ -138,15 +139,19 @@ impl<'a> App<'a> {
                 .unwrap(),
             code if code == KeyCode::Char(keybinds.toggle_shuffle) => self
                 .player
-                .set_shuffle(!self.player.get_shuffle().unwrap()).unwrap(),
+                .set_shuffle(!self.player.get_shuffle().unwrap())
+                .unwrap(),
             code if code == KeyCode::Char(keybinds.cycle_loop) => self
                 .player
                 .set_loop_status(match self.player.get_loop_status().unwrap() {
                     LoopStatus::None => LoopStatus::Playlist,
                     LoopStatus::Playlist => LoopStatus::Track,
                     LoopStatus::Track => LoopStatus::None,
-                }).unwrap(),
-            code if code == KeyCode::Char(keybinds.toggle_pause) => self.player.play_pause().unwrap(),
+                })
+                .unwrap(),
+            code if code == KeyCode::Char(keybinds.toggle_pause) => {
+                self.player.play_pause().unwrap()
+            }
             code if code == KeyCode::Char(keybinds.clear_song_cache) => {
                 self.songdata.clear_cache();
             }
@@ -384,7 +389,7 @@ impl<'a> App<'a> {
 
             config::Component::Spacer => {}
 
-            config::Component::LoopStatus => { 
+            config::Component::LoopStatus => {
                 Paragraph::new(match self.player.get_loop_status().unwrap() {
                     LoopStatus::None => self.config.loopstatus_symbols.none.clone(),
                     LoopStatus::Track => self.config.loopstatus_symbols.track.clone(),
@@ -406,10 +411,10 @@ impl<'a> App<'a> {
                 .render(area, buf);
             }
 
-            config::Component::ShuffleStatus => { 
+            config::Component::ShuffleStatus => {
                 Paragraph::new(match self.player.get_shuffle().unwrap() {
                     true => self.config.shufflestatus_symbols.on.clone(),
-                    false => self.config.shufflestatus_symbols.off.clone()
+                    false => self.config.shufflestatus_symbols.off.clone(),
                 })
                 .style(
                     Style::new().fg(match self.player.get_shuffle().unwrap() {
@@ -434,6 +439,53 @@ impl<'a> App<'a> {
                             .unwrap_or(Alignment::Left),
                     )
                     .render(area, buf);
+            }
+
+            config::Component::Queue => {
+                if let Some(tracks) = self.player.get_track_list().ok() {
+                    let lines: Vec<Line> = tracks
+                        .metadata_iter(&self.player)
+                        .unwrap()
+                        .take((area.height / 2) as usize)
+                        .enumerate()
+                        .map(|(i, meta)| {
+                            let color = if i == 0 {
+                                self.config.appearance.queue.active.to_ratatui()
+                            } else if i == 1 {
+                                self.config.appearance.queue.next.to_ratatui()
+                            } else {
+                                self.config.appearance.queue.future.to_ratatui()
+                            };
+
+                            let title = meta.title().unwrap_or(&self.config.title_default);
+                            let artists = meta
+                                .artists()
+                                .unwrap_or(vec![&self.config.artist_default])
+                                .join(", ");
+
+                            let text = format!("[{}] {}\n\t{}", i, title, artists);
+
+                            Line::styled(text.to_string(), Style::default().fg(color))
+                        })
+                        .collect();
+
+                    Paragraph::new(lines)
+                        .alignment(
+                            align
+                                .map(AlignmentSpec::to_ratatui)
+                                .unwrap_or(Alignment::Left),
+                        )
+                        .render(area, buf)
+                } else {
+                    Paragraph::new("No queue found")
+                        .alignment(
+                            align
+                                .map(AlignmentSpec::to_ratatui)
+                                .unwrap_or(Alignment::Left),
+                        )
+                        .style(Style::default().fg(self.config.appearance.queue.future.to_ratatui()))
+                        .render(area, buf)
+                };
             }
         }
     }
