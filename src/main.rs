@@ -26,7 +26,7 @@ fn expand_tilde(path: PathBuf) -> PathBuf {
 
 fn main() -> io::Result<()> {
     let cli = cli::Cli::parse();
-    let config_path = expand_tilde(PathBuf::from("~/.config/Jamz/config.yml"));
+    let config_path = expand_tilde(PathBuf::from("~/.config/Jamz/config.kdl"));
 
     let conf = match cli.config {
         Some(p) => {
