@@ -483,7 +483,9 @@ impl<'a> App<'a> {
                                 .map(AlignmentSpec::to_ratatui)
                                 .unwrap_or(Alignment::Left),
                         )
-                        .style(Style::default().fg(self.config.appearance.queue.future.to_ratatui()))
+                        .style(
+                            Style::default().fg(self.config.appearance.queue.future.to_ratatui()),
+                        )
                         .render(area, buf)
                 };
             }
@@ -522,53 +524,56 @@ impl Widget for &App<'_> {
                 Row::new(vec![Line::from("Music Controls").bold().underlined()]),
                 Row::new(vec![
                     Line::from("Next song"),
-                    Line::from("j/→").right_aligned(),
+                    Line::from(self.config.keybinds.next_track.to_string()).right_aligned(),
                 ]),
                 Row::new(vec![
                     Line::from("Previous song"),
-                    Line::from("k/←").right_aligned(),
+                    Line::from(self.config.keybinds.prev_track.to_string()).right_aligned(),
                 ]),
                 Row::new(vec![
                     Line::from("Forward 15 seconds"),
-                    Line::from("l").right_aligned(),
+                    Line::from(self.config.keybinds.forward.to_string()).right_aligned(),
                 ]),
                 Row::new(vec![
                     Line::from("Backward 15 seconds"),
-                    Line::from("h").right_aligned(),
+                    Line::from(self.config.keybinds.rewind.to_string()).right_aligned(),
                 ]),
                 Row::new(vec![
                     Line::from("Toggle play/pause"),
-                    Line::from("p").right_aligned(),
+                    Line::from(self.config.keybinds.toggle_pause.to_string()).right_aligned(),
                 ]),
                 Row::new(vec![
                     Line::from("Toggle shuffle"),
-                    Line::from("o").right_aligned(),
+                    Line::from(self.config.keybinds.toggle_shuffle.to_string()).right_aligned(),
                 ]),
                 Row::new(vec![
                     Line::from("Cycle loop"),
-                    Line::from("y").right_aligned(),
+                    Line::from(self.config.keybinds.cycle_loop.to_string()).right_aligned(),
                 ]),
                 Row::new(vec![Line::from("")]),
                 Row::new(vec![Line::from("Volume Controls").bold().underlined()]),
                 Row::new(vec![
                     Line::from("Volume Up"),
-                    Line::from("u").right_aligned(),
+                    Line::from(self.config.keybinds.volume_up.to_string()).right_aligned(),
                 ]),
                 Row::new(vec![
                     Line::from("Volume Down"),
-                    Line::from("i").right_aligned(),
+                    Line::from(self.config.keybinds.volume_down.to_string()).right_aligned(),
                 ]),
                 Row::new(vec![Line::from("")]),
                 Row::new(vec![Line::from("App Controls").bold().underlined()]),
                 Row::new(vec![
                     Line::from("Show help"),
-                    Line::from("?").right_aligned(),
+                    Line::from(self.config.keybinds.help.to_string()).right_aligned(),
                 ]),
                 Row::new(vec![
                     Line::from("Clear cache for current song"),
-                    Line::from("Z").right_aligned(),
+                    Line::from(self.config.keybinds.clear_song_cache.to_string()).right_aligned(),
                 ]),
-                Row::new(vec![Line::from("Quit"), Line::from("Q").right_aligned()]),
+                Row::new(vec![
+                    Line::from("Quit"),
+                    Line::from(self.config.keybinds.quit.to_string()).right_aligned(),
+                ]),
             ];
 
             let help_widths = [Constraint::Fill(1), Constraint::Length(3)];
