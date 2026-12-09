@@ -365,24 +365,18 @@ impl Default for ShuffleStatusColors {
 #[derive(Debug, Deserialize)]
 #[serde(default)]
 pub struct ItemColors {
-    pub artwork: UiColor,
     pub title: UiColor,
     pub album_artist: UiColor,
-    pub progress: UiColor,
     pub time: UiColor,
-    pub controls: UiColor,
     pub volume: UiColor,
 }
 
 impl Default for ItemColors {
     fn default() -> Self {
         Self {
-            artwork: UiColor::White,
             title: UiColor::White,
             album_artist: UiColor::White,
-            progress: UiColor::White,
             time: UiColor::White,
-            controls: UiColor::White,
             volume: UiColor::White,
         }
     }

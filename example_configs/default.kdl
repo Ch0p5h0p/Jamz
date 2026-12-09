@@ -46,6 +46,12 @@ appearance {
         inactive "DarkGray"
     }
 
+    queue {
+        active "LightYellow"
+        next "White"
+        future "DarkGray"
+    }
+
     playpause {
         play "White"
         pause "White"
@@ -64,20 +70,17 @@ appearance {
     }
 
     items {
-        artwork "White"
         title "White"
         album_artist "White"
-        progress "White"
         time "White"
-        controls "White"
         volume "White"
     }
 }
 
 layout {
     margin {
-        horizontal (Relative) 6
-        vertical (Constant) 0
+        (Relative)horizontal 6
+        (Constant)vertical 0
     }
 
     (Container)root {
@@ -85,14 +88,14 @@ layout {
         spacing 0
 
         children {
-            constraint (Length) 16
+            (Length)constraint 16
             (Component)node {
                 kind "Artwork"
             }
         }
 
         children {
-            constraint (Length) 1
+            (Length)constraint 1
             (Component)node {
                 kind "Title"
                 align "Center"
@@ -100,7 +103,7 @@ layout {
         }
 
         children {
-            constraint (Length) 1
+            (Length)constraint 1
             (Component)node {
                 kind "AlbumArtist"
                 align "Center"
@@ -108,14 +111,14 @@ layout {
         }
 
         children {
-            constraint (Length) 1
+            (Length)constraint 1
             (Component)node {
                 kind "Progress"
             }
         }
 
         children {
-            constraint (Length) 1
+           (Length)constraint 1
             (Component)node {
                 kind "Time"
                 align "Center"
@@ -123,22 +126,22 @@ layout {
         }
 
         children {
-            constraint (Length) 2
+            (Length)constraint 2
 
             (Container)node {
                 direction "Horizontal"
                 spacing 0
 
                 children {
-                    constraint (Percentage) 20
+                    (Percentage)constraint 20
                     (Component)node {
-                        kind (CustomText) "◀◀"
+                        (CustomText)kind "◀◀"
                         align "Center"
                     }
                 }
 
                 children {
-                    constraint (Percentage) 20
+                    (Percentage)constraint 20
                     (Component)node {
                         kind "ShuffleStatus"
                         align "Center"
@@ -146,7 +149,7 @@ layout {
                 }
 
                 children {
-                    constraint (Percentage) 20
+                    (Percentage)constraint 20
                     (Component)node {
                         kind "PlayPause"
                         align "Center"
@@ -154,7 +157,7 @@ layout {
                 }
 
                 children {
-                    constraint (Percentage) 20
+                    (Percentage)constraint 20
                     (Component)node {
                         kind "LoopStatus"
                         align "Center"
@@ -162,9 +165,9 @@ layout {
                 }
 
                 children {
-                    constraint (Percentage) 20
+                    (Percentage)constraint 20
                     (Component)node {
-                        kind (CustomText) "▶▶"
+                        (CustomText)kind "▶▶"
                         align "Center"
                     }
                 }
@@ -172,21 +175,21 @@ layout {
         }
 
         children {
-            constraint (Length) 16
+            (Length)constraint 16
 
             (Container)node {
                 direction "Horizontal"
                 spacing 0
 
                 children {
-                    constraint (Percentage) 60
+                    (Percentage)constraint 60
                     (Component)node {
                         kind "Lyrics"
                     }
                 }
 
                 children {
-                    constraint (Percentage) 40
+                    (Percentage)constraint 40
                     (Component)node {
                         kind "Queue"
                     }
@@ -195,14 +198,14 @@ layout {
         }
 
         children {
-            constraint (Length) 1
+            (Length)constraint 1
             (Component)node {
                 kind "Spacer"
             }
         }
 
         children {
-            constraint (Length) 1
+            (Length)constraint 1
             (Component)node {
                 kind "Volume"
             }

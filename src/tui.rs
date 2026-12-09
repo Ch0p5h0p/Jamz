@@ -380,8 +380,8 @@ impl<'a> App<'a> {
 
             config::Component::Volume => {
                 LineGauge::default()
-                    .filled_style(Style::new().white().on_black())
-                    .unfilled_style(Style::new().black().on_black())
+                    .filled_style(Style::new().fg(self.config.appearance.bar.foreground.to_ratatui()))
+                    .unfilled_style(Style::new().fg(self.config.appearance.bar.background.to_ratatui()))
                     .label("Vol: ")
                     .ratio(self.player.get_volume().unwrap().clamp(0.0, 1.0))
                     .render(area, buf);

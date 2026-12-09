@@ -15,7 +15,7 @@ While you have a player running, (eg. Spotify, YouTube Music, Cider), run `jamz`
 Jamz has a builtin default config, but configuration changes may be made in `~/.config/Jamz/config.yml`
 
 See [this file](example_configs/default.yml) for the default config. That folder also contains
-two more example configurations
+two more example configurations. There is also a full [configuration guide](CONFIGURING.md).
 
 Ideally, you should have a Nerd Font installed to get the glyphs, but if you don't, the symbols are
 configurable, so you can replace the nerd fonts symbols with ones you can render in your config file
