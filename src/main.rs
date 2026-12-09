@@ -7,6 +7,7 @@ mod cli;
 
 use std::{io, path::PathBuf};
 use clap::Parser;
+use discord_rich_presence::{DiscordIpc, DiscordIpcClient};
 
 fn expand_tilde(path: PathBuf) -> PathBuf {
     if path == PathBuf::from("~") {
@@ -48,5 +49,15 @@ fn main() -> io::Result<()> {
         }
     };
 
-    ratatui::run(|terminal| tui::App::new(&conf).run(terminal))
+    let mut client = DiscordIpcClient::new("1580311180264607887");
+
+    if conf.discord_presence || cli.discord_presence {
+        let _ = client.connect();
+    }
+
+    ratatui::run(|terminal| tui::App::new(&conf, &mut client).run(terminal))?;
+
+    let _ = client.close();
+
+    Ok(())
 }

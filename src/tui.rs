@@ -2,6 +2,7 @@ use std::cell::RefCell;
 use std::io;
 
 use crossterm::event::{self, Event, KeyCode, KeyEvent, KeyEventKind};
+use discord_rich_presence::{DiscordIpc, DiscordIpcClient, activity};
 use mpris::{LoopStatus, PlaybackStatus};
 use ratatui::{
     DefaultTerminal, Frame,
@@ -34,11 +35,14 @@ pub struct App<'a> {
     songdata: SongData,
     picker: Picker,
 
+    discord_presence: &'a mut DiscordIpcClient,
+    presence_dirty: bool,
+
     config: &'a config::Config,
 }
 
 impl<'a> App<'a> {
-    pub fn new(config: &'a config::Config) -> Self {
+    pub fn new(config: &'a config::Config, client: &'a mut DiscordIpcClient) -> Self {
         let finder = match mpris::PlayerFinder::new() {
             Ok(f) => f,
             Err(e) => {
@@ -67,6 +71,8 @@ impl<'a> App<'a> {
             protocol: RefCell::new(None),
             songdata,
             picker,
+            discord_presence: client,
+            presence_dirty: true,
             config,
         }
     }
@@ -111,32 +117,42 @@ impl<'a> App<'a> {
 
         match key_event.code {
             code if code == KeyCode::Char(keybinds.quit) => self.exit(),
-            code if code == KeyCode::Char(keybinds.next_track) => self.player.next().unwrap(),
-            code if code == KeyCode::Char(keybinds.prev_track) => self.player.previous().unwrap(),
-            code if code == KeyCode::Char(keybinds.rewind) => self
-                .player
-                .set_position(
-                    self.songdata
-                        .current_track
-                        .as_ref()
-                        .unwrap()
-                        .track_id
-                        .clone(),
-                    &(position.saturating_sub(Duration::from_secs(15))),
-                )
-                .unwrap(),
-            code if code == KeyCode::Char(keybinds.forward) => self
-                .player
-                .set_position(
-                    self.songdata
-                        .current_track
-                        .as_ref()
-                        .unwrap()
-                        .track_id
-                        .clone(),
-                    &(position.saturating_add(Duration::from_secs(15))),
-                )
-                .unwrap(),
+            code if code == KeyCode::Char(keybinds.next_track) => {
+                self.player.next().unwrap();
+                self.presence_dirty = true;
+            }
+            code if code == KeyCode::Char(keybinds.prev_track) => {
+                self.player.previous().unwrap();
+                self.presence_dirty = true;
+            }
+            code if code == KeyCode::Char(keybinds.rewind) => {
+                self.player
+                    .set_position(
+                        self.songdata
+                            .current_track
+                            .as_ref()
+                            .unwrap()
+                            .track_id
+                            .clone(),
+                        &(position.saturating_sub(Duration::from_secs(15))),
+                    )
+                    .unwrap();
+                self.presence_dirty = true;
+            }
+            code if code == KeyCode::Char(keybinds.forward) => {
+                self.player
+                    .set_position(
+                        self.songdata
+                            .current_track
+                            .as_ref()
+                            .unwrap()
+                            .track_id
+                            .clone(),
+                        &(position.saturating_add(Duration::from_secs(15))),
+                    )
+                    .unwrap();
+                self.presence_dirty = true;
+            }
             code if code == KeyCode::Char(keybinds.toggle_shuffle) => self
                 .player
                 .set_shuffle(!self.player.get_shuffle().unwrap())
@@ -184,6 +200,38 @@ impl<'a> App<'a> {
     fn update_track(&mut self) {
         if self.songdata.update(&self.player, self.config) {
             *self.protocol.borrow_mut() = None;
+            self.presence_dirty = true;
+        }
+
+        if self.presence_dirty {
+            let (title, artist, album, art_url) = match &self.songdata.current_track {
+                Some(t) => (
+                    t.title.clone(),
+                    t.artists.clone(),
+                    t.album.clone(),
+                    t.art_url.clone(),
+                ),
+                None => (
+                    self.config.title_default.clone(),
+                    self.config.artist_default.clone(),
+                    self.config.album_default.clone(),
+                    self.config.art_url_default.clone(),
+                ),
+            };
+            let _ = self.discord_presence.set_activity(
+                activity::Activity::new()
+                    .activity_type(activity::ActivityType::Listening)
+                    .details(title)
+                    .state(format!("{artist} - {album}"))
+                    .assets(
+                        activity::Assets::new()
+                            .large_image("jamz")
+                            .large_text("Using Jamz")
+                            .small_image(art_url)
+                            .small_text(format!("{artist} - {album}")),
+                    ),
+            );
+            self.presence_dirty = false;
         }
     }
 
@@ -380,8 +428,12 @@ impl<'a> App<'a> {
 
             config::Component::Volume => {
                 LineGauge::default()
-                    .filled_style(Style::new().fg(self.config.appearance.bar.foreground.to_ratatui()))
-                    .unfilled_style(Style::new().fg(self.config.appearance.bar.background.to_ratatui()))
+                    .filled_style(
+                        Style::new().fg(self.config.appearance.bar.foreground.to_ratatui()),
+                    )
+                    .unfilled_style(
+                        Style::new().fg(self.config.appearance.bar.background.to_ratatui()),
+                    )
                     .label("Vol: ")
                     .ratio(self.player.get_volume().unwrap().clamp(0.0, 1.0))
                     .render(area, buf);

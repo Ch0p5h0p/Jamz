@@ -485,6 +485,8 @@ pub struct Config {
     pub loopstatus_symbols: LoopStatusSymbols,
     pub shufflestatus_symbols: ShuffleStatusSymbols,
 
+    pub discord_presence: bool,
+
     pub keybinds: Keybinds,
 
     pub appearance: AppearanceConfig,
@@ -523,6 +525,8 @@ impl Default for Config {
             playpause_symbols: PlayPauseSymbols::default(),
             loopstatus_symbols: LoopStatusSymbols::default(),
             shufflestatus_symbols: ShuffleStatusSymbols::default(),
+            discord_presence: false,
+
             keybinds: Keybinds::default(),
 
             appearance: AppearanceConfig::default(),

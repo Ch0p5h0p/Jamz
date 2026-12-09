@@ -7,5 +7,8 @@ use clap::{Parser};
 )]
 pub struct Cli {
     #[arg(short, long, help = "Alternate config file path")]
-    pub config: Option<String>
+    pub config: Option<String>,
+
+    #[arg(short, long, help = "Manually enable Discord presence")]
+    pub discord_presence: bool,
 }
