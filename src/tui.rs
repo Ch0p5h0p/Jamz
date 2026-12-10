@@ -222,13 +222,13 @@ impl<'a> App<'a> {
                 activity::Activity::new()
                     .activity_type(activity::ActivityType::Listening)
                     .details(title)
-                    .state(format!("{artist} - {album}"))
+                    .state(artist.clone())
                     .assets(
                         activity::Assets::new()
-                            .large_image("jamz")
-                            .large_text("Using Jamz")
-                            .small_image(art_url)
-                            .small_text(format!("{artist} - {album}")),
+                            .large_image(art_url)
+                            .large_text(album)
+                            .small_image("jamz")
+                            .small_text("Jamz"),
                     ),
             );
             self.presence_dirty = false;
