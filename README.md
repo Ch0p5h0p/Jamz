@@ -1,4 +1,4 @@
-# Jamz
+![Jamz splash](assets/splash.png)
 
 [![Crate Badge]][Crate]
 
