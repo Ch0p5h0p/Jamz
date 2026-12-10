@@ -42,6 +42,7 @@ These fields appear at the root of the KDL document.
 | `artist_default` | String | `"No artist"` | Fallback artist name used when artist metadata is unavailable. |
 | `album_default` | String | `"No album"` | Fallback album name. |
 | `art_url_default` | String | `""` | Fallback artwork URL. The supplied TUI source does not show where this value is consumed, so its exact fallback behavior is not documented here. |
+| `discord_presence` | Bool | `false` | Whether or not to display the discord presence for Jamz |
 
 Example:
 
@@ -50,6 +51,7 @@ title_default "Nothing playing"
 artist_default "Unknown Artist"
 album_default "Unknown Album"
 art_url_default ""
+discord_presence false
 ```
 
 ## Keybindings

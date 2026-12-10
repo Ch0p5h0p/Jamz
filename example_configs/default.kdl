@@ -2,6 +2,7 @@ title_default "No title"
 artist_default "No artist"
 album_default "No album"
 art_url_default ""
+discord_presence false
 
 playpause_symbols {
     play "▶"
