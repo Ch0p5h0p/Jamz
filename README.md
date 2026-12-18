@@ -5,14 +5,15 @@
 A MPRIS Controller and display
 
 ## Features
-- Vim-style keybinds (? to view keybinds)
 - Kitty image protocol support
 - Volume, progress, and song controls
+- Lyric display for songs with lyrics
 - Highly configurable layout
+- Configurable keybinds
 
 ## Usage
-While you have a player running, (eg. Spotify, YouTube Music, Cider), run `jamz` in your terminal. 
-Jamz has a builtin default config, but configuration changes may be made in `~/.config/Jamz/config.yml`
+While you have an MPRIS-enabled player running, (eg. Spotify or Cider), run `jamz` in your terminal. 
+Jamz has a builtin default config, but you can make your own configuration in `~/.config/Jamz/config.yml`
 
 See [this file](example_configs/default.yml) for the default config. That folder also contains
 two more example configurations. There is also a full [configuration guide](CONFIGURING.md).
